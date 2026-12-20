@@ -18,6 +18,29 @@ npm run build    # fertige Web-App nach dist/
 
 `dist/` sind reine statische Dateien und laufen auf jedem Webspace.
 
+
+## Android-App
+
+Die App ist dieselbe Web-App, verpackt mit [Capacitor](https://capacitorjs.com) (Ordner `android/`).
+
+**Einmalig einrichten** (ohne Root, alles unter `~/Android`):
+
+- Java 21 (z. B. Eclipse Temurin) nach `~/Android/jdk`
+- Android Command-line Tools nach `~/Android/Sdk/cmdline-tools/latest`, dann
+  `sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"`
+
+**Bauen:** `npm run android` erzeugt `release/VisBed.apk` (Debug-Version, für den eigenen Gebrauch).
+
+**Aufs Handy:** Die APK per Kabel oder Datei aufs Handy kopieren, in der Dateien-App antippen und die Installation aus dieser Quelle erlauben. Mit USB-Debugging geht auch `~/Android/Sdk/platform-tools/adb install -r release/VisBed.apk`.
+
+**Updates** einfach darüber installieren, dann bleiben die Daten erhalten. Das klappt, solange vom selben Rechner gebaut wird (gleicher Debug-Schlüssel unter `~/.android/debug.keystore`). Deinstallieren löscht alle gespeicherten Daten.
+
+In der App gibt es keinen Entwicklungsserver: den Mistral-Schlüssel unter „Einstellungen“ eintragen und „merken“ ankreuzen, dann liegt er verschlüsselt mit deinem Passwort auf dem Handy.
+
+## Speichern und Verschlüsselung
+
+Gespeichert wird nur auf Knopfdruck in der Auswertung. Alles Gespeicherte (Auswertungen und ein gemerkter Mistral-Schlüssel) liegt verschlüsselt im Browser bzw. in der App: AES-GCM-256, der Schlüssel wird mit PBKDF2-SHA-256 (600 000 Runden) aus dem Passwort berechnet und lebt nur im Arbeitsspeicher, solange die App entsperrt ist. Nach 5 Minuten im Hintergrund sperrt sie sich. Ohne Passwort ist nichts wiederherstellbar.
+
 ## Mistral anbinden
 
 Zwei Wege:

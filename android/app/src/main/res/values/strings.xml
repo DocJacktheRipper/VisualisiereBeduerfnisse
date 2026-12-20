@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">VisBed</string>
+    <string name="title_activity_main">VisBed</string>
+    <string name="package_name">app.visbed</string>
+    <string name="custom_url_scheme">app.visbed</string>
+</resources>
