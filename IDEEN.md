@@ -38,6 +38,20 @@ Ziel: für sich ausloten, welche Aspekte, Gründe und Bedürfnisse hinter einem 
 - Man kann in der App eine **eigene API anbinden**.
 - **Kein medizinisches Versprechen**, nirgends. Nur Selbstreflexion/Analyse, mit sichtbarem Hinweis ähnlich wie bei Life Map AI („Inspired by psychological ideas, CBT-informed reflection and systems analysis. Not a clinical or therapeutic service.“).
 
+### Ergänzungen (von Jack, 20.12.2026)
+
+- Startseite erklärt den Arbeitstitel (VisBed = Visualisierung von Bedürfnissen) und das Ziel: sich selbst, das Problem oder Gefühl besser verstehen und einordnen.
+- Anfangs wenige Bubbles, damit es nicht überwältigt; Knopf „Irgendwas fehlt.“ holt per KI weitere Vorschläge.
+- KI direkt einbinden, mit Mistral; Projekt in Git versionieren.
+
+## Stand der Umsetzung (20.12.2026)
+
+- Demo ohne KI auf `main`; KI-Anbindung auf Zweig `ki-anbindung`.
+- Mistral: Vorschläge als strukturierte JSON-Antwort, „Irgendwas fehlt.“ (3 weitere, ohne Wiederholungen, berücksichtigt Abgelehntes und Gewichte), Chat je Bubble mit Streaming. Beleuchtungspunkte starten mit KI den Chat, ohne KI öffnen sie ein Notizfeld.
+- Start mit 5 Bubbles, höchstens 12.
+- Eigener Schlüssel in den Einstellungen (direkt aus dem Browser, EU-Rechenzentrum voreingestellt) oder beim Entwickeln aus `.env` über den Entwicklungsserver.
+- Krisenhinweis: Die KI meldet Anzeichen für eine akute Krise, die App zeigt dann Telefonseelsorge und 112.
+
 ## Einordnung der Vorbilder
 
 | Vorbild | Interessant | Passt nicht / fehlt |

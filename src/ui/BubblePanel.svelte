@@ -1,21 +1,79 @@
 <script lang="ts">
-  import { DEFAULT_WEIGHT, removeBubble, setNote, setWeight, toggleFits, toggleRejected } from '../core/session';
+  import { untrack } from 'svelte';
+  import { DEFAULT_WEIGHT, removeBubble, setChat, setNote, setWeight, toggleFits, toggleRejected } from '../core/session';
   import { TOPICS } from '../core/topics';
-  import type { Bubble, Session } from '../core/types';
-  import { provider } from '../providers';
+  import type { Bubble, ChatMessage, Session } from '../core/types';
+  import { ProviderError, type Provider } from '../providers/types';
 
-  let { session, bubble, change, close }: {
+  let { session, bubble, provider, change, close }: {
     session: Session;
     bubble: Bubble;
+    provider: Provider;
     change: (s: Session) => void;
     close: () => void;
   } = $props();
 
   let topicId = $state<string | null>(null);
+  // Das Pop-up wird je Bubble neu erzeugt, der Startwert genügt.
+  let chatOpen = $state(untrack(() => Boolean(bubble.chat?.length)));
+  let draft = $state('');
+  let streaming = $state<string | null>(null);
+  let chatError = $state('');
   let heading: HTMLElement;
+  let log = $state<HTMLElement>();
+  let controller: AbortController | null = null;
+
   const topic = $derived(TOPICS.find((t) => t.id === topicId));
+  const canChat = $derived(Boolean(provider.chat));
+  const messages = $derived(bubble.chat ?? []);
 
   $effect(() => heading.focus({ preventScroll: true }));
+  // Laufende Antwort abbrechen, wenn das Pop-up schließt.
+  $effect(() => () => controller?.abort());
+  let form = $state<HTMLElement>();
+  $effect(() => {
+    void messages.length;
+    void streaming;
+    log?.scrollTo({ top: log.scrollHeight });
+    // Eingabefeld im (scrollbaren) Pop-up sichtbar halten.
+    form?.scrollIntoView({ block: 'nearest' });
+  });
+
+  async function send(text: string) {
+    const clean = text.trim();
+    if (!clean || !provider.chat || streaming !== null) return;
+    chatOpen = true;
+    chatError = '';
+    draft = '';
+    const history: ChatMessage[] = [...messages, { role: 'user', text: clean }];
+    change(setChat(session, bubble.id, history));
+    controller = new AbortController();
+    streaming = '';
+    try {
+      for await (const piece of provider.chat(session, bubble, history, controller.signal)) streaming += piece;
+      const answer = streaming.trim();
+      if (answer) change(setChat(session, bubble.id, [...history, { role: 'assistant', text: answer }]));
+      else chatError = 'Keine Antwort erhalten. Versuch es bitte noch einmal.';
+    } catch (e) {
+      if (!controller.signal.aborted) chatError = e instanceof ProviderError ? e.message : 'Die Antwort ist abgebrochen.';
+    } finally {
+      streaming = null;
+      controller = null;
+    }
+  }
+
+  // Mit KI startet ein Beleuchtungspunkt den Chat, ohne KI öffnet er ein Notizfeld.
+  function pickTopic(id: string, label: string) {
+    if (canChat) send(label);
+    else topicId = topicId === id ? null : id;
+  }
+
+  function onkeydown(event: KeyboardEvent) {
+    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
+      event.preventDefault();
+      send(draft);
+    }
+  }
 
   function remove() {
     close();
@@ -51,13 +109,14 @@
 
   <div class="topics">
     {#each TOPICS as t}
-      <button class="topic small" aria-pressed={topicId === t.id} onclick={() => (topicId = topicId === t.id ? null : t.id)}>
-        {t.label}{bubble.notes[t.id]?.trim() ? ' ●' : ''}
+      <button class="topic small" aria-pressed={!canChat && topicId === t.id} disabled={streaming !== null}
+        onclick={() => pickTopic(t.id, t.label)}>
+        {t.label}{!canChat && bubble.notes[t.id]?.trim() ? ' ●' : ''}
       </button>
     {/each}
   </div>
 
-  {#if topic}
+  {#if topic && !canChat}
     <label class="note small">
       {topic.prompt}
       <textarea class="field" rows="2" value={bubble.notes[topic.id] ?? ''} placeholder="Deine Gedanken"
@@ -65,9 +124,29 @@
     </label>
   {/if}
 
-  {#if !provider.chat}
-    <button class="btn" disabled>💬 Darüber sprechen (kommt mit der KI)</button>
+  {#if !canChat}
+    <button class="btn" disabled>💬 Darüber sprechen (nur mit KI)</button>
+  {:else if !chatOpen}
+    <button class="btn" onclick={() => (chatOpen = true)}>💬 Darüber sprechen</button>
+  {:else}
+    <div class="chat">
+      <div class="log" bind:this={log} role="log" aria-live="polite" aria-label="Gespräch zu {bubble.label}">
+        {#if !messages.length}<p class="muted small">Schreib, was dir dazu einfällt, oder wähle oben einen Punkt.</p>{/if}
+        {#each messages as m}
+          <p class={m.role}>{m.text}</p>
+        {/each}
+        {#if streaming !== null}<p class="assistant">{streaming || '…'}</p>{/if}
+      </div>
+      {#if chatError}<p class="error small" role="alert">{chatError}</p>{/if}
+      <form bind:this={form} onsubmit={(e) => { e.preventDefault(); send(draft); }}>
+        <textarea class="field" rows="2" maxlength="1000" aria-label="Nachricht" placeholder="Deine Nachricht"
+          bind:value={draft} {onkeydown}></textarea>
+        <button class="btn primary" disabled={!draft.trim() || streaming !== null}>Senden</button>
+      </form>
+      <p class="muted small">Antworten kommen von einer KI und können danebenliegen.</p>
+    </div>
   {/if}
+
   {#if bubble.origin === 'own'}
     <button class="topic small" onclick={remove}>Eigene Bubble löschen</button>
   {/if}
@@ -86,7 +165,14 @@
   .unset { opacity: 0.5; }
   .topics { display: flex; flex-wrap: wrap; gap: 0.4rem; }
   .topic { border: 1px solid var(--line); border-radius: 999px; background: none; padding: 0.35rem 0.7rem; }
-  .topic[aria-pressed='true'] { background: var(--center); }
+  .topic:disabled { opacity: 0.5; }
   .note { display: grid; gap: 0.3rem; }
   textarea { resize: vertical; }
+  .chat { display: grid; gap: 0.5rem; }
+  .log { display: grid; gap: 0.5rem; max-height: 240px; overflow-y: auto; padding: 0.2rem; }
+  .log p { padding: 0.5rem 0.75rem; border-radius: 14px; max-width: 92%; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.95rem; }
+  .log .user { justify-self: end; background: var(--center); color: var(--on-center); border-bottom-right-radius: 4px; }
+  .log .assistant { justify-self: start; background: var(--surface); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+  .chat form { display: grid; gap: 0.4rem; justify-items: end; }
+  .error { color: var(--reason); font-weight: 600; }
 </style>

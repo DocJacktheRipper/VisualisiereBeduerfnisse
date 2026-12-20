@@ -1,9 +1,13 @@
-import type { Bubble, BubbleKind, Session, Suggestion } from './types';
+import type { Bubble, BubbleKind, ChatMessage, Session, Suggestion } from './types';
 
 // Alle Änderungen sind reine Funktionen: alte Session rein, neue Session raus.
 
 export const DEFAULT_WEIGHT = 50;
 export const MAX_BUBBLES = 12;
+/** Anfangs nur wenige Vermutungen, damit es nicht erschlägt. */
+export const INITIAL_COUNT = 5;
+/** So viele kommen pro Klick auf „Irgendwas fehlt.“ dazu. */
+export const MORE_COUNT = 3;
 
 export function createSession(
   problem: string,
@@ -18,6 +22,22 @@ export function createSession(
       .slice(0, MAX_BUBBLES)
       .map((s, i) => ({ ...s, id: `b${i}`, status: 'open', weight: null, notes: {}, origin: 'suggested' })),
   };
+}
+
+const nextId = (session: Session) =>
+  Math.max(-1, ...session.bubbles.map((b) => Number(b.id.slice(1)))) + 1;
+
+/** Ergänzt Vorschläge als neue graue Vermutungen. */
+export function addSuggestions(session: Session, suggestions: Suggestion[]): Session {
+  const start = nextId(session);
+  const added = suggestions.slice(0, MAX_BUBBLES - session.bubbles.length).map(
+    (s, i): Bubble => ({ ...s, id: `b${start + i}`, status: 'open', weight: null, notes: {}, origin: 'suggested' }),
+  );
+  return { ...session, bubbles: [...session.bubbles, ...added] };
+}
+
+export function setChat(session: Session, id: string, chat: ChatMessage[]): Session {
+  return update(session, id, () => ({ chat }));
 }
 
 function update(session: Session, id: string, change: (b: Bubble) => Partial<Bubble>): Session {
@@ -55,7 +75,7 @@ export function setNote(session: Session, id: string, topicId: string, text: str
 export function addOwnBubble(session: Session, label: string, kind: BubbleKind): Session {
   const clean = label.trim();
   if (!clean || session.bubbles.length >= MAX_BUBBLES) return session;
-  const next = Math.max(-1, ...session.bubbles.map((b) => Number(b.id.slice(1)))) + 1;
+  const next = nextId(session);
   return {
     ...session,
     bubbles: [

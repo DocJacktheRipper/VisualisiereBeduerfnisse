@@ -1,24 +1,29 @@
-import type { Bubble, Session, Suggestion } from '../core/types';
+import type { Bubble, ChatMessage, Session, Suggestion } from '../core/types';
 
-export interface SuggestInput {
+export interface SuggestContext {
   problem: string;
   feelingId: string | null;
+  /** Was schon auf der Karte ist, inklusive Bewertung. Neue Vorschläge sollen es ergänzen. */
+  bubbles: Bubble[];
 }
 
-export interface ChatMessage {
-  role: 'user' | 'assistant';
-  text: string;
+export interface SuggestResult {
+  suggestions: Suggestion[];
+  /** true, wenn der Text auf eine akute Krise hindeutet. Die App zeigt dann Hilfsangebote. */
+  crisis: boolean;
 }
 
 /**
- * Die Anschlussstelle für alles, was Vermutungen liefert. Die Demo nutzt
- * vorbereitete Beispiele; eine KI (eigene API, Ollama …) wird später als
- * weitere Datei in diesem Ordner ergänzt, ohne die Oberfläche umzubauen.
+ * Die Anschlussstelle für alles, was Vermutungen liefert: vorbereitete
+ * Beispiele, Mistral, später weitere Anbieter oder lokale Modelle.
  */
 export interface Provider {
   id: string;
   name: string;
-  suggest(input: SuggestInput): Promise<Suggestion[]>;
-  /** Fehlt, wenn der Anbieter nicht chatten kann. Das Pop-up zeigt das dann an. */
-  chat?(session: Session, bubble: Bubble, messages: ChatMessage[]): AsyncIterable<string>;
+  suggest(context: SuggestContext, count: number, signal?: AbortSignal): Promise<SuggestResult>;
+  /** Fehlt, wenn der Anbieter nicht chatten kann. Liefert die Antwort Stück für Stück. */
+  chat?(session: Session, bubble: Bubble, messages: ChatMessage[], signal?: AbortSignal): AsyncIterable<string>;
 }
+
+/** Fehler mit einer Meldung, die man so anzeigen kann. */
+export class ProviderError extends Error {}

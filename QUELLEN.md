@@ -54,4 +54,9 @@ Menschen schätzen selbst ein, wie stark ihre Symptome einander verursachen. Das
 ## Technik
 
 - [Claude API: Preise](https://platform.claude.com/docs/en/about-claude/pricing) (gelesen)
+- [Mistral: Custom Structured Outputs](https://docs.mistral.ai/inference/conversations/structured-output/custom) (gelesen): `response_format` mit `json_schema`
+- [Mistral: Chat Completion und Streaming](https://docs.mistral.ai/inference/conversations/chat-completion) (gelesen)
+- [Mistral: Modelle](https://docs.mistral.ai/getting-started/models/) (gelesen): Small 4 = `mistral-small-latest`, 0,15 $/0,6 $ pro Mio. Tokens (Stand 12/2026)
+- [Mistral: Regionale Verarbeitung](https://docs.mistral.ai/inference/regional-inference) (gelesen): `api.eu.mistral.ai`, 1,1-facher Preis; Konto- und Nutzungsdaten können außerhalb der Region liegen
+- Mistral-API erlaubt Browser-Anfragen (CORS `*`), am 20.12.2026 selbst geprüft
 - [Claude API: Structured Outputs](https://platform.claude.com/docs/en/build-with-claude/structured-outputs) (Suchtreffer)

@@ -104,7 +104,7 @@ describe('layout', () => {
 describe('demo', () => {
   it('liefert für jedes Gefühl und für freien Text Gründe und Bedürfnisse', async () => {
     for (const feelingId of [null, ...FEELINGS.map((f) => f.id)]) {
-      const list = await demoProvider.suggest({ problem: 'etwas Eigenes', feelingId });
+      const { suggestions: list } = await demoProvider.suggest({ problem: 'etwas Eigenes', feelingId, bubbles: [] }, 20);
       expect(list).toHaveLength(8);
       expect(new Set(list.map((x) => x.kind)).size).toBe(2);
     }

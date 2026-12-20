@@ -1,4 +1,5 @@
 <script lang="ts">
+  let { ai }: { ai: boolean } = $props();
   let dialog: HTMLDialogElement;
   export const open = () => dialog.showModal();
 </script>
@@ -7,13 +8,22 @@
   <h2 id="about-title">Über VisBed</h2>
   <p>
     VisBed ist ein Werkzeug zur Selbstreflexion, inspiriert von psychologischen Bedürfnismodellen. Es stellt keine
-    Diagnosen und ersetzt keine Beratung oder Therapie. Die Vorschläge können falsch sein. Was zutrifft, entscheidest du.
+    Diagnosen und ersetzt keine Beratung oder Therapie. Die Vorschläge können falsch sein, besonders wenn sie von einer KI stammen. Was zutrifft, entscheidest du.
   </p>
+  <h3>Der Name</h3>
+  <p>VisBed ist ein Arbeitstitel und steht für <strong>Vis</strong>ualisierung von <strong>Bed</strong>ürfnissen.</p>
   <h3>Deine Daten</h3>
-  <p>
-    Diese Demo arbeitet mit vorbereiteten Vermutungen, ohne KI. Deine Eingaben bleiben in diesem Browserfenster, werden
-    nicht gespeichert und sind nach dem Neuladen weg.
-  </p>
+  {#if ai}
+    <p>
+      Deine Eingaben gehen direkt von diesem Browser an Mistral AI, um Vorschläge und Antworten zu erzeugen. VisBed selbst
+      speichert nichts; nach dem Neuladen ist die Karte weg.
+    </p>
+  {:else}
+    <p>
+      Die Demo arbeitet mit vorbereiteten Vermutungen, ohne KI. Deine Eingaben bleiben in diesem Browserfenster, werden
+      nicht gespeichert und sind nach dem Neuladen weg.
+    </p>
+  {/if}
   <h3>Wenn es dir gerade sehr schlecht geht</h3>
   <p>
     Sprich bitte mit einem Menschen. Die Telefonseelsorge ist in Deutschland kostenlos und rund um die Uhr erreichbar:

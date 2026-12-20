@@ -1,11 +1,14 @@
 <script lang="ts">
+  import { onMount } from 'svelte';
   import { findFeeling } from '../core/feelings';
-  import { createSession } from '../core/session';
+  import { addSuggestions, createSession, INITIAL_COUNT, MORE_COUNT } from '../core/session';
   import type { Session } from '../core/types';
-  import { provider } from '../providers';
   import { isExample } from '../providers/demo';
+  import { ProviderError } from '../providers/types';
   import About from './About.svelte';
   import MapView from './MapView.svelte';
+  import Settings from './Settings.svelte';
+  import { currentProvider, detectDevKey } from './settings.svelte';
   import Start from './Start.svelte';
   import Summary from './Summary.svelte';
 
@@ -13,42 +16,72 @@
   let view = $state<'map' | 'summary'>('map');
   let busy = $state(false);
   let error = $state('');
+  let crisis = $state(false);
   let about = $state<About>();
+  let settingsDialog = $state<Settings>();
 
+  const provider = $derived(currentProvider());
   const feeling = $derived(findFeeling(session?.feelingId ?? null));
+
+  onMount(detectDevKey);
+
+  const message = (e: unknown) =>
+    e instanceof ProviderError ? e.message : 'Es konnten keine Vermutungen geladen werden. Versuch es bitte noch einmal.';
 
   async function begin(problem: string, feelingId: string | null) {
     busy = true;
     error = '';
     try {
-      session = createSession(problem, feelingId, await provider.suggest({ problem, feelingId }));
+      const result = await provider.suggest({ problem, feelingId, bubbles: [] }, INITIAL_COUNT);
+      session = createSession(problem, feelingId, result.suggestions);
+      crisis = result.crisis;
       view = 'map';
-    } catch {
-      error = 'Es konnten keine Vermutungen geladen werden. Versuch es bitte noch einmal.';
+    } catch (e) {
+      error = message(e);
     } finally {
       busy = false;
     }
   }
 
+  /** „Irgendwas fehlt.“ Liefert eine Meldung, falls nichts dazukam. */
+  async function more(): Promise<string> {
+    if (!session) return '';
+    try {
+      const result = await provider.suggest(session, MORE_COUNT);
+      crisis ||= result.crisis;
+      session = addSuggestions(session, result.suggestions);
+      return result.suggestions.length ? '' : 'Keine weiteren Vorschläge. Du kannst eigene Bubbles ergänzen.';
+    } catch (e) {
+      return message(e);
+    }
+  }
+
   function restart() {
-    const touched = session?.bubbles.some((b) => b.status !== 'open' || Object.values(b.notes).some(Boolean));
+    const touched = session?.bubbles.some(
+      (b) => b.status !== 'open' || Object.values(b.notes).some(Boolean) || b.chat?.length,
+    );
     if (touched && !confirm('Neu anfangen? Diese Karte wird nicht gespeichert.')) return;
     session = null;
+    crisis = false;
   }
 </script>
 
 <div class="app">
   <header>
-    <strong>VisBed</strong>
+    <button class="brand" onclick={restart} aria-label="VisBed, zum Anfang">VisBed</button>
     <nav>
       {#if session}<button class="btn" onclick={restart}>Neu anfangen</button>{/if}
+      <button class="btn" onclick={() => settingsDialog?.open()}>
+        <span class={["dot", { ai: provider.id !== "demo" }]} aria-hidden="true"></span>
+        {provider.id === 'demo' ? 'Demo' : 'KI'}<span class="wide">&nbsp;· Einstellungen</span>
+      </button>
       <button class="btn" onclick={() => about?.open()}>Über</button>
     </nav>
   </header>
 
   <main>
     {#if !session}
-      <Start {begin} {busy} />
+      <Start {begin} {busy} ai={provider.id !== 'demo'} />
       {#if error}<p class="error" role="alert">{error}</p>{/if}
     {:else}
       <div class="problem">
@@ -60,9 +93,16 @@
             {feeling ? 'nach deinem Gefühl ausgewählt' : 'allgemein gehalten'}.
           </p>
         {/if}
+        {#if crisis}
+          <p class="crisis" role="alert">
+            Es klingt, als ginge es dir gerade sehr schlecht. Bitte sprich mit einem Menschen: Die Telefonseelsorge ist
+            kostenlos und rund um die Uhr da, <a href="tel:08001110111">0800 111 0 111</a>. In akuter Gefahr wähle
+            <a href="tel:112">112</a>.
+          </p>
+        {/if}
       </div>
       {#if view === 'map'}
-        <MapView {session} change={(s) => (session = s)} finish={() => (view = 'summary')} />
+        <MapView {session} {provider} change={(s) => (session = s)} {more} finish={() => (view = 'summary')} />
       {:else}
         <Summary {session} back={() => (view = 'map')} />
       {/if}
@@ -74,15 +114,22 @@
   </footer>
 </div>
 
-<About bind:this={about} />
+<About bind:this={about} ai={provider.id !== 'demo'} />
+<Settings bind:this={settingsDialog} />
 
 <style>
   .app { min-height: 100dvh; display: flex; flex-direction: column; }
-  header { display: flex; align-items: center; justify-content: space-between; padding: 0.6rem 1rem; }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; padding: 0.6rem 1rem; }
+  .brand { border: 0; background: none; font-weight: 700; font-size: 1.05rem; padding: 0.5rem 0; }
   nav { display: flex; gap: 0.5rem; }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 0.4rem; background: var(--open-line); }
+  .dot.ai { background: var(--need); }
+  @media (max-width: 560px) { .wide { display: none; } }
   main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-  .problem { padding: 0 1rem 0.5rem; text-align: center; max-width: 60rem; margin: 0 auto; }
+  .problem { padding: 0 1rem 0.5rem; text-align: center; max-width: 60rem; margin: 0 auto; display: grid; gap: 0.3rem; }
   .problem h1 { font-size: clamp(1.05rem, 2.5vw, 1.4rem); line-height: 1.3; overflow-wrap: anywhere; }
+  .crisis { padding: 0.7rem 1rem; border-radius: 14px; background: var(--card); border: 2px solid var(--reason); text-align: left; }
+  .crisis a { color: inherit; font-weight: 700; }
   footer { padding: 0.6rem 1rem; text-align: center; }
   .error { text-align: center; padding: 1rem; }
 </style>

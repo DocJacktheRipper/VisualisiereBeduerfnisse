@@ -10,16 +10,19 @@
     ],
     "types": [
       "svelte",
-      "vite/client"
+      "vite/client",
+      "node"
     ],
     "strict": true,
     "noUncheckedIndexedAccess": true,
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
     "skipLibCheck": true,
-    "noEmit": true
+    "noEmit": true,
+    "allowImportingTsExtensions": true
   },
   "include": [
+    "dev-proxy.ts",
     "src",
     "tests",
     "vite.config.ts"

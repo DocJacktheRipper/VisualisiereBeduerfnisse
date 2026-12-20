@@ -4,9 +4,27 @@
   import { layoutMap, type Layout, type Node } from '../core/layout';
   import { addOwnBubble, MAX_BUBBLES } from '../core/session';
   import type { BubbleKind, Session } from '../core/types';
+  import type { Provider } from '../providers/types';
   import BubblePanel from './BubblePanel.svelte';
 
-  let { session, change, finish }: { session: Session; change: (s: Session) => void; finish: () => void } = $props();
+  let { session, provider, change, more, finish }: {
+    session: Session;
+    provider: Provider;
+    change: (s: Session) => void;
+    more: () => Promise<string>;
+    finish: () => void;
+  } = $props();
+
+  let loadingMore = $state(false);
+  let moreMessage = $state('');
+
+  async function askMore() {
+    selected = null;
+    loadingMore = true;
+    moreMessage = '';
+    moreMessage = await more();
+    loadingMore = false;
+  }
 
   const PANEL_WIDTH = 330;
 
@@ -131,12 +149,14 @@
       style:width={narrow ? null : `${PANEL_WIDTH}px`}
       style:left={panelPosition && `${panelPosition.x}px`} style:top={panelPosition && `${panelPosition.y}px`}>
       {#key selected.id}
-        <BubblePanel {session} bubble={selectedBubble} {change} {close} />
+        <BubblePanel {session} bubble={selectedBubble} {provider} {change} {close} />
       {/key}
     </div>
   {/if}
 </div>
 
+{#if moreMessage}<p class="more-message small" role="status">{moreMessage}</p>{/if}
+{#if session.bubbles.length >= MAX_BUBBLES}<p class="more-message small muted">Die Karte ist voll ({MAX_BUBBLES} Bubbles).</p>{/if}
 <div class="actions">
   {#if adding}
     <form onsubmit={add}>
@@ -150,8 +170,11 @@
       <button class="btn" type="button" onclick={() => (adding = false)}>Abbrechen</button>
     </form>
   {:else}
+    <button class="btn" disabled={loadingMore || session.bubbles.length >= MAX_BUBBLES} onclick={askMore}>
+      {loadingMore ? 'Suche …' : 'Irgendwas fehlt.'}
+    </button>
     <button class="btn" disabled={session.bubbles.length >= MAX_BUBBLES} onclick={() => { selected = null; adding = true; }}>
-      + Eigene Bubble
+      + Eigene
     </button>
     <button class="btn primary" disabled={!rated} onclick={finish}>Auswerten</button>
   {/if}
@@ -186,10 +209,11 @@
   .bubble:hover, .bubble.selected { box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--ink); }
   .value { font-size: 0.85em; font-weight: 500; }
 
-  .panel { position: absolute; z-index: 2; background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
+  .panel { position: absolute; z-index: 2; max-height: calc(100% - 16px); overflow: auto; background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
   .panel.sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 62dvh; overflow: auto; border-radius: 20px 20px 0 0; }
 
-  .actions { display: flex; justify-content: center; gap: 0.6rem; padding: 0.6rem 1rem; }
+  .actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; padding: 0.6rem 1rem; }
+  .more-message { text-align: center; padding: 0 1rem; }
   form { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; }
   form .field { width: auto; min-height: 44px; padding-block: 0.4rem; }
 </style>

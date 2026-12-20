@@ -69,12 +69,15 @@ export const isExample = (problem: string) => EXAMPLES.some((e) => e.problem ===
 export const demoProvider: Provider = {
   id: 'demo',
   name: 'Demo ohne KI',
-  async suggest({ problem, feelingId }) {
+  async suggest({ problem, feelingId, bubbles }, count) {
     const example = EXAMPLES.find((e) => e.problem === problem.trim());
-    if (example) return example.suggestions;
-
-    const needs = (findFeeling(feelingId)?.needs ?? GENERAL_NEEDS).map((id) => need(id));
-    // Abwechselnd anordnen, damit Gründe und Bedürfnisse auf der Karte gemischt liegen.
-    return needs.flatMap((n, i) => (GENERAL_REASONS[i] ? [n, GENERAL_REASONS[i]!] : [n]));
+    const pool =
+      example?.suggestions ??
+      // Abwechselnd anordnen, damit Gründe und Bedürfnisse gemischt kommen.
+      (findFeeling(feelingId)?.needs ?? GENERAL_NEEDS)
+        .map((id) => need(id))
+        .flatMap((n, i) => (GENERAL_REASONS[i] ? [n, GENERAL_REASONS[i]!] : [n]));
+    const used = new Set(bubbles.map((b) => b.label.toLowerCase()));
+    return { suggestions: pool.filter((s) => !used.has(s.label.toLowerCase())).slice(0, count), crisis: false };
   },
 };

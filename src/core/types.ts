@@ -24,6 +24,13 @@ export interface Bubble extends Suggestion {
   /** Eigene Gedanken je Beleuchtungspunkt. */
   notes: Record<string, string>;
   origin: 'suggested' | 'own';
+  /** Gespräch zu dieser Bubble (nur mit KI). */
+  chat?: ChatMessage[];
+}
+
+export interface ChatMessage {
+  role: 'user' | 'assistant';
+  text: string;
 }
 
 export interface Session {
