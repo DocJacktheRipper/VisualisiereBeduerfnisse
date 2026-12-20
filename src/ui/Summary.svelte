@@ -1,9 +1,23 @@
 <script lang="ts">
+  import { setChat, setNote } from '../core/session';
   import { summarize } from '../core/summary';
-  import { PROBLEM_TOPICS, TOPICS } from '../core/topics';
+  import { ORIGIN_TOPIC, PROBLEM_TOPICS, TOPICS } from '../core/topics';
   import type { Session } from '../core/types';
+  import type { Provider } from '../providers/types';
+  import Conversation from './Conversation.svelte';
 
-  let { session, back }: { session: Session; back: () => void } = $props();
+  let { session, provider, change, onCrisis, back }: {
+    session: Session;
+    provider: Provider;
+    change: (s: Session) => void;
+    onCrisis: () => void;
+    back: () => void;
+  } = $props();
+
+  /** Gründe, die mitspielen, die stärksten zuerst: Hier lohnt die Frage nach der Herkunft. */
+  const origins = $derived(
+    session.bubbles.filter((b) => b.kind === 'reason' && b.status === 'fits' && (b.weight ?? 0) > 0).sort((a, b) => (b.weight ?? 0) - (a.weight ?? 0)),
+  );
 
   const groups = $derived(
     [
@@ -19,7 +33,7 @@
       text: session.problemNotes![t.id]!,
     })),
     ...session.bubbles.flatMap((b) =>
-      TOPICS.filter((t) => b.notes[t.id]?.trim()).map((t) => ({ label: b.label, topic: t.label, text: b.notes[t.id]! })),
+      TOPICS.filter((t) => t.id !== ORIGIN_TOPIC.id && b.notes[t.id]?.trim()).map((t) => ({ label: b.label, topic: t.label, text: b.notes[t.id]! })),
     ),
   ]);
 </script>
@@ -65,6 +79,34 @@
     </div>
   {/if}
 
+  {#if origins.length}
+    <div class="origins">
+      <h2>Woher kommt das?</h2>
+      <p class="muted small">
+        Gründe haben oft eine Geschichte: frühere Erlebnisse oder Sätze, die man früh gelernt hat. Schau dir an, was dir
+        stimmig erscheint. Du bestimmst, wie tief du gehst.
+      </p>
+      {#each origins as b, i (b.id)}
+        <details open={i === 0}>
+          <summary><strong class="reason">{b.label}</strong> <span class="muted small">{b.weight} %</span></summary>
+          <div class="origin-body">
+            <Conversation
+              topics={[ORIGIN_TOPIC]}
+              notes={b.notes}
+              setNote={(topicId, text) => change(setNote(session, b.id, topicId, text))}
+              messages={b.chat ?? []}
+              setMessages={(m) => change(setChat(session, b.id, m))}
+              chat={provider.chat && ((history, signal) => provider.chat!(session, b, history, signal))}
+              addRelated={() => {}}
+              full
+              {onCrisis}
+              label={b.label} />
+          </div>
+        </details>
+      {/each}
+    </div>
+  {/if}
+
   <div class="questions">
     <h2>Zum Weiterdenken</h2>
     <p>Was überrascht dich daran? Und was wäre ein kleiner nächster Schritt?</p>
@@ -81,5 +123,10 @@
   .num { width: 5rem; text-align: right; font-variant-numeric: tabular-nums; vertical-align: top; }
   .bar { height: 8px; margin-top: 0.25rem; border-radius: 0 4px 4px 0; }
   .thought { margin-top: 0.6rem; white-space: pre-wrap; overflow-wrap: anywhere; }
-  button { justify-self: center; }
+  section > button { justify-self: center; }
+  .origins { display: grid; gap: 0.6rem; }
+  details { border: 1px solid var(--line); border-radius: 14px; padding: 0.6rem 0.8rem; }
+  summary { cursor: pointer; display: flex; gap: 0.5rem; align-items: baseline; }
+  strong.reason { color: var(--reason); }
+  .origin-body { display: grid; gap: 0.6rem; margin-top: 0.6rem; }
 </style>

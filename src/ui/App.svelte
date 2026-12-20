@@ -108,7 +108,7 @@
         <MapView {session} {provider} change={(s) => (session = s)} {more} finish={() => (view = 'summary')}
           onCrisis={() => (crisis = true)} />
       {:else}
-        <Summary {session} back={() => (view = 'map')} />
+        <Summary {session} {provider} change={(s) => (session = s)} onCrisis={() => (crisis = true)} back={() => (view = 'map')} />
       {/if}
     {/if}
   </main>

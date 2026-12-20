@@ -4,7 +4,11 @@ export const TOPICS = [
   { id: 'notice', label: 'Woran merke ich das?', prompt: 'In welchen Momenten zeigt es sich? Was denkst, fühlst oder tust du dann?' },
   { id: 'different', label: 'Wann war es anders?', prompt: 'Gab es eine Zeit oder Situation, in der das kein Thema war? Was war da anders?' },
   { id: 'wish', label: 'Was bräuchte ich?', prompt: 'Was würde dir helfen, und sei es nur ein kleiner Schritt?' },
+  { id: 'origin', label: 'Woher kommt das?', prompt: 'Welche Erlebnisse, vielleicht schon früher im Leben, könnten dazu beigetragen haben?' },
 ] as const;
+
+/** Der Beleuchtungspunkt, mit dem die Auswertung nach Hintergründen fragt. */
+export const ORIGIN_TOPIC = TOPICS[4];
 
 /** Beleuchtungspunkte für das Problem selbst (Mitte der Karte). */
 export const PROBLEM_TOPICS = [

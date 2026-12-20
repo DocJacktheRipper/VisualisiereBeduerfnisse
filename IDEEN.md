@@ -60,6 +60,7 @@ Ziel: für sich ausloten, welche Aspekte, Gründe und Bedürfnisse hinter einem 
 - Gesprächsführung im Chat (Hinweis Jack): nicht zusammenfassen, sondern nachfragen, was dahintersteckt; eigene Fragen der Person („War das richtig?“) nach ihrer Sorge hin öffnen; auffällige Wörter klären; nie vorwurfsvoll. Haltung übernommen aus dem Mockup-Projekt (backend/src/prompts.rs, ZUHOEREN). Gleiches Modell (Mistral Small), der Unterschied lag an den Anweisungen.
 - Modelle getrennt (Wunsch Jack): Gespräche mit Mistral Large (genauere Nachfragen, 5–25 s), Bubble-Vorschläge mit Small (rund 2 s). In den Einstellungen änderbar.
 - Pop-up: erst Slider, dann „✕ Passt nicht“ / „✓ Spielt mit“ als Bestätigung; beide schließen das Pop-up (Wunsch Jack).
+- „Woher kommt das?“ (Wunsch Jack): neuer Beleuchtungspunkt in jedem Pop-up und eigener Abschnitt in der Auswertung für alle Gründe, die mitspielen (stärkste zuerst). KI erkundet frühere Erlebnisse und früh gelernte Sätze behutsam: einladen statt drängen, keine Schuldzuweisung, keine Diagnose; bei schweren Erfahrungen würdigen, nicht vertiefen, auf Therapie oder Beratung hinweisen.
 - „Ja“ bedeutet überall „spielt beim Problem mit“ (Hinweis Jack): Bedürfnisse werden als Mangel/Sorge erfragt; Knopf „Spielt mit“, Slider „Wie stark spielt das mit?“.
 - Krisenhinweis: Die KI meldet Anzeichen für eine akute Krise, die App zeigt dann Telefonseelsorge und 112.
 
