@@ -57,6 +57,7 @@ Ziel: für sich ausloten, welche Aspekte, Gründe und Bedürfnisse hinter einem 
 - Gemessen: Netz ist nicht der Engpass (Mini-Anfrage 0,3 s, Ping 14 ms); Vorschläge dauern ~2–2,5 s, Chat zeigt das erste Wort nach 0,3 s.
 - Später: Spracheingabe (Speech-to-Text).
 - Problem in der Mitte antippbar (Wunsch Jack): eigenes Pop-up mit Beleuchtungspunkten („Was ist passiert?“, „Welche Gedanken kreisen?“, „Was fühle ich dabei?“, „Seit wann ist das so?“); mit KI eröffnet die KI das Gespräch mit einer passenden Frage. Alles, was dort erzählt wird, fließt in spätere Vorschläge und Bubble-Chats ein.
+- Gesprächsführung im Chat (Hinweis Jack): nicht zusammenfassen, sondern nachfragen, was dahintersteckt; eigene Fragen der Person („War das richtig?“) nach ihrer Sorge hin öffnen; auffällige Wörter klären; nie vorwurfsvoll. Haltung übernommen aus dem Mockup-Projekt (backend/src/prompts.rs, ZUHOEREN). Gleiches Modell (Mistral Small), der Unterschied lag an den Anweisungen.
 - „Ja“ bedeutet überall „spielt beim Problem mit“ (Hinweis Jack): Bedürfnisse werden als Mangel/Sorge erfragt; Knopf „Spielt mit“, Slider „Wie stark spielt das mit?“.
 - Krisenhinweis: Die KI meldet Anzeichen für eine akute Krise, die App zeigt dann Telefonseelsorge und 112.
 
