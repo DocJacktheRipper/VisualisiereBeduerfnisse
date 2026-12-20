@@ -13,7 +13,8 @@
     change: (s: Session) => void;
     onCrisis: () => void;
     back: () => void;
-    save: (s: Session) => void;
+    /** false, wenn das Passwort-Festlegen oder Entsperren abgebrochen wurde */
+    save: (s: Session) => Promise<boolean>;
     /** Wann diese Auswertung zuletzt gespeichert wurde, sonst null. */
     savedAt: string | null;
     /** Gibt es Änderungen seit dem letzten Speichern? */
@@ -61,7 +62,11 @@
     });
     if (results.some((r) => r.status === 'rejected')) saveError = 'Nicht jede Notiz ließ sich zusammenfassen; gespeichert ist trotzdem alles.';
     change(next);
-    save(next);
+    try {
+      if (!(await save(next))) saveError = 'Nicht gespeichert: Dafür braucht es dein Passwort.';
+    } catch {
+      saveError = 'Speichern hat nicht geklappt.';
+    }
     saving = false;
   }
 
@@ -180,7 +185,7 @@
     <button class="btn" onclick={back}>Zurück zur Karte</button>
     <p class="small muted" role="status">
       {#if savedAt}Gespeichert am {time(savedAt)}. Du findest es auf der Startseite und kannst es dort löschen.
-      {:else}Speichert Karte, Gespräche und Notizen nur in diesem Browser.{/if}
+      {:else}Speichert Karte, Gespräche und Notizen verschlüsselt, nur auf diesem Gerät.{/if}
     </p>
     {#if saveError}<p class="small error" role="alert">{saveError}</p>{/if}
   </div>

@@ -3,7 +3,7 @@
   import { strongest, type SavedEntry } from '../core/saved';
   import { ORIGIN_TOPIC } from '../core/topics';
   import { EXAMPLES } from '../providers/demo';
-  import { deleteSaved, saved } from './saved.svelte';
+  import { deleteSaved, ensureOpen, vault } from './vault.svelte';
 
   let { begin, busy, open }: {
     begin: (problem: string, feelingId: string | null) => void;
@@ -65,10 +65,15 @@
       </button>
     </div>
 
-    {#if saved.entries.length}
+    {#if vault.status === 'locked'}
       <div class="saved">
         <h2>Gespeichert</h2>
-        {#each saved.entries as entry (entry.id)}
+        <button class="btn" onclick={() => ensureOpen()}>🔒 Entsperren, um Gespeichertes zu sehen</button>
+      </div>
+    {:else if vault.entries.length}
+      <div class="saved">
+        <h2>Gespeichert</h2>
+        {#each vault.entries as entry (entry.id)}
           {const top = $derived([...strongest(entry.session, 'reason'), ...strongest(entry.session, 'need')].sort((a, b) => (b.weight ?? 0) - (a.weight ?? 0)).slice(0, 3))}
           {const origins = $derived(entry.session.bubbles.filter((b) => b.notes[ORIGIN_TOPIC.id]?.trim()).length)}
           <article>
@@ -88,7 +93,7 @@
             </div>
           </article>
         {/each}
-        <p class="small muted">Nur in diesem Browser gespeichert.</p>
+        <p class="small muted">{vault.status === 'open' ? 'Verschlüsselt, nur auf diesem Gerät.' : 'Noch unverschlüsselt. Lege ein Passwort fest, um es zu schützen.'}</p>
       </div>
     {/if}
   {:else}

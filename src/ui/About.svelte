@@ -16,7 +16,7 @@
   {#if ai}
     <p>
       Deine Eingaben gehen direkt von diesem Browser an Mistral AI, um Vorschläge und Antworten zu erzeugen. VisBed selbst
-      speichert nur, wenn du in der Auswertung „Speichern“ drückst, und dann nur in diesem Browser. Gespeichertes kannst
+      speichert nur, wenn du in der Auswertung „Speichern“ drückst, und dann verschlüsselt mit deinem Passwort, nur auf diesem Gerät. Gespeichertes kannst
       du auf der Startseite jederzeit löschen.
     </p>
   {:else}

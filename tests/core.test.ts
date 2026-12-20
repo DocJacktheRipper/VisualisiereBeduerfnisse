@@ -175,3 +175,21 @@ describe('Speichern', () => {
     expect(strongest(session, kind)[0]!.id).toBe('b1');
   });
 });
+
+describe('Tresor', () => {
+  it('verschlüsselt, entschlüsselt nur mit dem richtigen Passwort und speichert nichts im Klartext', async () => {
+    const v = await import('../src/core/vault');
+    const key = await v.newKey('geheim123', 1000);
+    const content = { entries: [{ problem: 'Ich traue mich nicht' }], apiKey: 'abc' };
+    const file = await v.seal(key, content);
+    const raw = JSON.stringify(file);
+    expect(raw).not.toContain('traue');
+    expect(raw).not.toContain('abc');
+    expect(v.parseVaultFile(raw)).toEqual(file);
+    expect((await v.open(file, 'geheim123')).content).toEqual(content);
+    await expect(v.open(file, 'falsch')).rejects.toBeInstanceOf(v.WrongPasswordError);
+    // Neues IV bei jedem Speichern
+    expect((await v.seal(key, content)).iv).not.toBe(file.iv);
+    expect(v.parseVaultFile('kaputt')).toBeNull();
+  });
+});

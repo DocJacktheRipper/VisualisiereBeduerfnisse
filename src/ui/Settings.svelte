@@ -1,6 +1,12 @@
 <script lang="ts">
   import { MISTRAL_DEFAULT_CHAT_MODEL, MISTRAL_DEFAULT_MODEL } from '../providers/mistral';
   import { devKey, mistralReady, saveSettings, settings } from './settings.svelte';
+  import { rememberApiKey } from './vault.svelte';
+
+  /** Beim Schließen: einen gemerkten Schlüssel verschlüsselt ablegen (fragt nötigenfalls nach dem Passwort). */
+  function onclose() {
+    void rememberApiKey(settings.remember ? settings.apiKey.trim() : '');
+  }
 
   let dialog: HTMLDialogElement;
   export const open = () => dialog.showModal();
@@ -12,7 +18,7 @@
   });
 </script>
 
-<dialog bind:this={dialog} aria-labelledby="settings-title">
+<dialog bind:this={dialog} aria-labelledby="settings-title" {onclose}>
   <h2 id="settings-title">Einstellungen</h2>
 
   <fieldset>
@@ -31,7 +37,7 @@
         <input class="field" type="password" autocomplete="off" spellcheck="false" bind:value={settings.apiKey}
           placeholder={devKey.available ? 'leer lassen: Schlüssel aus .env' : 'Schlüssel von console.mistral.ai'} />
       </label>
-      <label class="check"><input type="checkbox" bind:checked={settings.remember} /> Schlüssel auf diesem Gerät merken</label>
+      <label class="check"><input type="checkbox" bind:checked={settings.remember} /> Schlüssel auf diesem Gerät merken (verschlüsselt mit deinem Passwort)</label>
       <label>Rechenzentrum
         <select class="field" bind:value={settings.region}>
           <option value="eu">EU (Verarbeitung in der EU, 10 % teurer)</option>

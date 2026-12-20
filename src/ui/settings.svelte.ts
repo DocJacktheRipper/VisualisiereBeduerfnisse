@@ -25,9 +25,13 @@ function load(): Stored | null {
 
 const saved = load();
 
+/** Früher unverschlüsselt gemerkter Schlüssel; wird beim Festlegen des Passworts in den Tresor übernommen. */
+export const legacyApiKey = saved?.remember ? (saved.apiKey ?? '') : '';
+
 export const settings = $state<Stored>({
   provider: saved?.provider ?? 'demo',
-  apiKey: saved?.remember ? saved.apiKey : '',
+  // Ein gemerkter Schlüssel liegt verschlüsselt im Tresor und kommt erst beim Entsperren hierher.
+  apiKey: '',
   remember: saved?.remember ?? false,
   region: saved?.region ?? 'eu',
   model: saved?.model || MISTRAL_DEFAULT_MODEL,
@@ -38,8 +42,8 @@ export const settings = $state<Stored>({
 export const devKey = $state({ available: false });
 
 export function saveSettings() {
-  // Der Schlüssel wird nur gespeichert, wenn man das ausdrücklich will.
-  localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...settings, apiKey: settings.remember ? settings.apiKey : '' }));
+  // Der Schlüssel steht hier nie: Gemerkt wird er verschlüsselt im Tresor (siehe vault.svelte.ts).
+  localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...settings, apiKey: '' }));
 }
 
 export async function detectDevKey() {

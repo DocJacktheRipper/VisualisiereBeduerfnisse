@@ -11,7 +11,8 @@
   import { currentProvider, detectDevKey } from './settings.svelte';
   import Start from './Start.svelte';
   import Summary from './Summary.svelte';
-  import { saveSession } from './saved.svelte';
+  import Lock from './Lock.svelte';
+  import { askForMigration, askForUnlock, lockVault, saveSession, startAutoLock, vault } from './vault.svelte';
   import type { SavedEntry } from '../core/saved';
 
   let session = $state.raw<Session | null>(null);
@@ -28,7 +29,18 @@
   const provider = $derived(currentProvider());
   const feeling = $derived(findFeeling(session?.feelingId ?? null));
 
-  onMount(detectDevKey);
+  onMount(() => {
+    detectDevKey();
+    startAutoLock();
+    askForMigration();
+    askForUnlock();
+  });
+
+  async function save(s: Session) {
+    const entry = await saveSession(s, stored?.id);
+    if (entry) stored = entry;
+    return Boolean(entry);
+  }
 
   const message = (e: unknown) =>
     e instanceof ProviderError ? e.message : 'Es konnten keine Vermutungen geladen werden. Versuch es bitte noch einmal.';
@@ -94,6 +106,7 @@
         {provider.id === 'demo' ? 'Demo' : 'KI'}<span class="wide">&nbsp;· Einstellungen</span>
       </button>
       <button class="btn" onclick={() => about?.open()}>Über</button>
+      {#if vault.status === 'open'}<button class="btn" onclick={lockVault} aria-label="App sperren">🔒<span class="wide">&nbsp;Sperren</span></button>{/if}
     </nav>
   </header>
 
@@ -124,7 +137,7 @@
           onCrisis={() => (crisis = true)} />
       {:else}
         <Summary {session} {provider} change={(s) => (session = s)} onCrisis={() => (crisis = true)} back={() => (view = 'map')}
-          save={(s) => (stored = saveSession(s, stored?.id))} savedAt={stored?.savedAt ?? null} {dirty} />
+          {save} savedAt={stored?.savedAt ?? null} {dirty} />
       {/if}
     {/if}
   </main>
@@ -137,6 +150,7 @@
 
 <About bind:this={about} ai={provider.id !== 'demo'} />
 <Settings bind:this={settingsDialog} />
+{#if vault.request}<Lock />{/if}
 
 <style>
   .app { min-height: 100dvh; display: flex; flex-direction: column; }
