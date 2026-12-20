@@ -1,6 +1,6 @@
 <script lang="ts">
   import { summarize } from '../core/summary';
-  import { TOPICS } from '../core/topics';
+  import { PROBLEM_TOPICS, TOPICS } from '../core/topics';
   import type { Session } from '../core/types';
 
   let { session, back }: { session: Session; back: () => void } = $props();
@@ -12,11 +12,16 @@
     ].filter((g) => g.rows.length),
   );
   const open = $derived(session.bubbles.filter((b) => b.status === 'open').length);
-  const notes = $derived(
-    session.bubbles.flatMap((b) =>
+  const notes = $derived([
+    ...PROBLEM_TOPICS.filter((t) => session.problemNotes?.[t.id]?.trim()).map((t) => ({
+      label: 'Problem',
+      topic: t.label,
+      text: session.problemNotes![t.id]!,
+    })),
+    ...session.bubbles.flatMap((b) =>
       TOPICS.filter((t) => b.notes[t.id]?.trim()).map((t) => ({ label: b.label, topic: t.label, text: b.notes[t.id]! })),
     ),
-  );
+  ]);
 </script>
 
 <section>

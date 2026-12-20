@@ -49,6 +49,14 @@ export function setPin(session: Session, id: string, pin: { x: number; y: number
   };
 }
 
+export function setProblemChat(session: Session, chat: ChatMessage[]): Session {
+  return { ...session, problemChat: chat };
+}
+
+export function setProblemNote(session: Session, topicId: string, text: string): Session {
+  return { ...session, problemNotes: { ...session.problemNotes, [topicId]: text } };
+}
+
 export function setChat(session: Session, id: string, chat: ChatMessage[]): Session {
   return update(session, id, () => ({ chat }));
 }

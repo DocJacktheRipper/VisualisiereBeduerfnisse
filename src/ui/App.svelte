@@ -57,9 +57,12 @@
   }
 
   function restart() {
-    const touched = session?.bubbles.some(
-      (b) => b.status !== 'open' || Object.values(b.notes).some(Boolean) || b.chat?.length,
-    );
+    const touched =
+      session?.problemChat?.length ||
+      Object.values(session?.problemNotes ?? {}).some(Boolean) ||
+      session?.bubbles.some(
+        (b) => b.status !== 'open' || Object.values(b.notes).some(Boolean) || b.chat?.length,
+      );
     if (touched && !confirm('Neu anfangen? Diese Karte wird nicht gespeichert.')) return;
     session = null;
     crisis = false;

@@ -115,9 +115,19 @@ function describeBubble(b: Bubble) {
   return `- ${b.kind === 'need' ? 'Bedürfnis' : 'Grund'} „${b.label}“ (${state})${notes.length ? `, Notizen: ${notes.join(' / ')}` : ''}`;
 }
 
-function describeContext(problem: string, feelingId: string | null) {
-  const feeling = findFeeling(feelingId);
-  return `Problem: ${problem}${feeling ? `\nGefühl: ${feeling.label}` : ''}`;
+const MAX_TOLD = 2500;
+
+/** Problem, Gefühl und alles, was die Person selbst über das Problem erzählt hat. */
+export function describeContext(context: Pick<SuggestContext, 'problem' | 'feelingId' | 'problemChat' | 'problemNotes'>) {
+  const feeling = findFeeling(context.feelingId);
+  const told = [
+    ...(context.problemChat ?? []).filter((m) => m.role === 'user').map((m) => m.text.trim()),
+    ...Object.values(context.problemNotes ?? {}).map((n) => n.trim()),
+  ].filter(Boolean);
+  // Neueste Angaben behalten, wenn es zu lang wird.
+  let text = told.join('\n');
+  if (text.length > MAX_TOLD) text = `…${text.slice(-MAX_TOLD)}`;
+  return `Problem: ${context.problem}${feeling ? `\nGefühl: ${feeling.label}` : ''}${text ? `\nWas die Person dazu erzählt hat:\n${text}` : ''}`;
 }
 
 export function buildSuggestMessages(context: SuggestContext, count: number): ApiMessage[] {
@@ -129,7 +139,7 @@ export function buildSuggestMessages(context: SuggestContext, count: number): Ap
     { role: 'system', content: `${BASE_RULES}\n\nAufgabe: ${task}\n\n${SUGGEST_METHOD}` },
     {
       role: 'user',
-      content: `${describeContext(context.problem, context.feelingId)}${context.bubbles.length ? `\n\nSchon auf der Karte:\n${context.bubbles.map(describeBubble).join('\n')}` : ''}`,
+      content: `${describeContext(context)}${context.bubbles.length ? `\n\nSchon auf der Karte:\n${context.bubbles.map(describeBubble).join('\n')}` : ''}`,
     },
   ];
 }
@@ -160,50 +170,57 @@ function describeChat(messages: ChatMessage[]) {
 }
 
 /** Was klingt im Gespräch zu einer Bubble an, das noch nicht auf der Karte ist? */
-export function buildRelatedMessages(session: Session, bubble: Bubble, messages: ChatMessage[], count: number): ApiMessage[] {
+export function buildRelatedMessages(session: Session, bubble: Bubble | null, messages: ChatMessage[], count: number): ApiMessage[] {
+  const topic = bubble ? `die Bubble „${bubble.label}“` : 'das Problem selbst';
   return [
     {
       role: 'system',
       content: `${BASE_RULES}
 
-Aufgabe: Lies das Gespräch über die Bubble „${bubble.label}“. Klingen in dem, was die Person dort sagt, weitere Gründe oder Bedürfnisse an, die noch nicht auf der Karte sind? Schlage 0 bis ${count} vor, aber nur, wenn sie sich wirklich aus ihren Worten ergeben. Lieber keinen Vorschlag als einen beliebigen. Die Frage knüpft an das an, was die Person gesagt hat.
+Aufgabe: Lies das Gespräch über ${topic}. Klingen in dem, was die Person dort sagt, weitere Gründe oder Bedürfnisse an, die noch nicht auf der Karte sind? Schlage 0 bis ${count} vor, aber nur, wenn sie sich wirklich aus ihren Worten ergeben. Lieber keinen Vorschlag als einen beliebigen. Die Frage knüpft an das an, was die Person gesagt hat.
 
 ${SUGGEST_METHOD}`,
     },
     {
       role: 'user',
-      content: `${describeContext(session.problem, session.feelingId)}
+      content: `${describeContext(session)}
 
 Schon auf der Karte (nicht wiederholen, auch nichts sehr Ähnliches):
 ${session.bubbles.map(describeBubble).join('\n')}
 
-Gespräch über „${bubble.label}“:
+Gespräch über ${topic}:
 ${describeChat(messages)}`,
     },
   ];
 }
 
-export function buildChatMessages(session: Session, bubble: Bubble, messages: ChatMessage[]): ApiMessage[] {
-  const others = session.bubbles.filter((b) => b.id !== bubble.id && b.status !== 'open');
-  return [
-    {
-      role: 'system',
-      content: `${BASE_RULES}
-
-${describeContext(session.problem, session.feelingId)}
-
-Ihr sprecht über diese Bubble:
-${describeBubble(bubble)}
-Ursprüngliche Frage dazu: ${bubble.question}${others.length ? `\n\nAndere Einschätzungen der Person:\n${others.map(describeBubble).join('\n')}` : ''}
-
-Hilf der Person, diesen Punkt zu beleuchten. So antwortest du:
+const CHAT_STYLE = `So antwortest du:
 - Greif zuerst in einem Satz auf, was du von ihr verstanden hast, mit ihren Worten und ohne zu bewerten.
-- Biete dann, wenn es passt, eine Verbindung oder Sichtweise an, zum Beispiel welches Bedürfnis dahinter stehen könnte oder wie es mit dem Problem zusammenhängt.
 - Schließe mit genau einer offenen Frage, die tiefer führt.
-- Insgesamt 2 bis 4 Sätze. Keine Ratschläge oder Lösungen, außer die Person bittet ausdrücklich darum.
+- Insgesamt 2 bis 4 Sätze. Keine Ratschläge oder Lösungen, außer die Person bittet ausdrücklich darum.`;
+
+export function buildChatMessages(session: Session, bubble: Bubble | null, messages: ChatMessage[]): ApiMessage[] {
+  const rated = session.bubbles.filter((b) => b.id !== bubble?.id && b.status !== 'open');
+  const ratings = rated.length ? `\n\nEinschätzungen der Person auf der Karte:\n${rated.map(describeBubble).join('\n')}` : '';
+  const focus = bubble
+    ? `Ihr sprecht über diese Bubble:
+${describeBubble(bubble)}
+Ursprüngliche Frage dazu: ${bubble.question}${ratings}
+
+Hilf der Person, diesen Punkt zu beleuchten. ${CHAT_STYLE}
+- Biete vor der Frage, wenn es passt, eine Verbindung oder Sichtweise an, zum Beispiel welches Bedürfnis dahinter stehen könnte oder wie es mit dem Problem zusammenhängt.
 - Wählt sie einen Beleuchtungspunkt, geh genau darauf ein: „Was ist damit gemeint?“ erklärt den Begriff kurz und alltagsnah, bezogen auf ihr Problem. „Woran merke ich das?“ fragt nach konkreten Momenten, Gedanken und Körpersignalen. „Wann war es anders?“ sucht Ausnahmen und was dort anders war. „Was bräuchte ich?“ erkundet, wie es sich anfühlen würde, wenn das Bedürfnis erfüllt wäre, und mögliche kleine Schritte.
-- Merkst du, dass eigentlich etwas anderes besser passt, sag das als Frage.`,
-    },
-    ...messages.map((m): ApiMessage => ({ role: m.role, content: m.text })),
-  ];
+- Merkst du, dass eigentlich etwas anderes besser passt, sag das als Frage.`
+    : `Die Person hat auf ihr Problem in der Mitte der Karte getippt, um mehr darüber zu erzählen.${ratings}
+
+Hilf ihr, das Problem genauer zu beschreiben: was konkret passiert, welche Gedanken kreisen, was sie fühlt, seit wann es so ist. Deute noch nichts, das geschieht über die Bubbles auf der Karte. ${CHAT_STYLE}
+- Fragen sind konkret und leicht zu beantworten, etwa nach der letzten Situation, in der es so war.
+- Wählt sie einen Beleuchtungspunkt, geh genau darauf ein: „Was ist passiert?“ bittet um eine konkrete, kürzliche Situation. „Welche Gedanken kreisen?“ fragt nach Sätzen, die ihr durch den Kopf gehen. „Was fühle ich dabei?“ fragt nach Gefühlen und wo sie sie im Körper spürt. „Seit wann ist das so?“ fragt nach Beginn, Auslöser und Veränderungen.
+- Sollst du das Gespräch eröffnen, stell eine einladende Einstiegsfrage in ein bis zwei Sätzen, die an ihr Problem anknüpft.`;
+
+  const history = messages.map((m): ApiMessage => ({ role: m.role, content: m.text }));
+  // Ein Gespräch, das die KI eröffnet hat, beginnt mit ihrer Frage; die API erwartet zuerst die Person.
+  if (history[0]?.role === 'assistant') history.unshift({ role: 'user', content: 'Ich möchte darüber sprechen.' });
+
+  return [{ role: 'system', content: `${BASE_RULES}\n\n${describeContext(session)}\n\n${focus}` }, ...history];
 }

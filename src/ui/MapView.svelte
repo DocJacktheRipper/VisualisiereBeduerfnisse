@@ -6,6 +6,10 @@
   import type { BubbleKind, Session } from '../core/types';
   import type { Provider } from '../providers/types';
   import BubblePanel from './BubblePanel.svelte';
+  import ProblemPanel from './ProblemPanel.svelte';
+
+  /** Auswahl-Kennung für das Problem in der Mitte. */
+  const PROBLEM = 'problem';
 
   let { session, provider, change, more, finish, onCrisis }: {
     session: Session;
@@ -88,7 +92,7 @@
   /** Klick neben das Pop-up schließt es. Klicks auf Bubbles wählen weiter direkt um. */
   function closeOnOutside(event: PointerEvent) {
     const target = event.target as Element | null;
-    if (!selected || !target || panel?.contains(target) || target.closest('.bubble')) return;
+    if (!selected || !target || panel?.contains(target) || target.closest('.bubble, .center')) return;
     selected = null;
   }
   let selected = $state<{ id: string; x: number; y: number; r: number } | null>(null);
@@ -138,14 +142,14 @@
       suppressClick = false;
       return;
     }
-    const node = target?.nodes[id];
+    const node = id === PROBLEM ? target?.center : target?.nodes[id];
     selected = node && selected?.id !== id ? { id, ...node } : null;
   }
 
   function close() {
     const id = selected?.id;
     selected = null;
-    if (id) document.getElementById(`bubble-${id}`)?.focus();
+    if (id) document.getElementById(id === PROBLEM ? 'problem-center' : `bubble-${id}`)?.focus();
   }
 
   /** Schriftgröße so, dass das längste Wort in den Kreis passt. */
@@ -188,10 +192,13 @@
     </svg>
 
     {const c = $derived(shown.current.center)}
-    <div class="center" style:width="{c.r * 2}px" style:height="{c.r * 2}px"
-      style:transform="translate({c.x - c.r}px, {c.y - c.r}px)" style:font-size="{Math.max(10.5, c.r * 0.165)}px">
+    <button id="problem-center" class={["center", { selected: selected?.id === PROBLEM }]} style:width="{c.r * 2}px" style:height="{c.r * 2}px"
+      style:transform="translate({c.x - c.r}px, {c.y - c.r}px)" style:font-size="{Math.max(10.5, c.r * 0.165)}px"
+      aria-expanded={selected?.id === PROBLEM} aria-label="Dein Problem: {session.problem}. Mehr erzählen"
+      onclick={() => select(PROBLEM)}>
       <span>{session.problem}</span>
-    </div>
+      <small class="more">mehr erzählen</small>
+    </button>
 
     {#each session.bubbles as b (b.id)}
       {const node = $derived(at(b.id))}
@@ -211,12 +218,16 @@
     {/each}
   {/if}
 
-  {#if selected && selectedBubble}
+  {#if selected && (selectedBubble || selected.id === PROBLEM)}
     <div class={["panel", { sheet: narrow }]} bind:this={panel} bind:clientHeight={panelHeight}
       style:width={narrow ? null : `${PANEL_WIDTH}px`}
       style:left={panelPosition && `${panelPosition.x}px`} style:top={panelPosition && `${panelPosition.y}px`}>
       {#key selected.id}
-        <BubblePanel {session} bubble={selectedBubble} {provider} {change} {close} {onCrisis} />
+        {#if selectedBubble}
+          <BubblePanel {session} bubble={selectedBubble} {provider} {change} {close} {onCrisis} />
+        {:else}
+          <ProblemPanel {session} {provider} {change} {close} {onCrisis} />
+        {/if}
       {/key}
     </div>
   {/if}
@@ -264,8 +275,11 @@
   line.fits.reason { stroke: var(--reason); }
 
   .center, .bubble { position: absolute; top: 0; left: 0; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; line-height: 1.2; }
-  .center { background: var(--center); color: var(--on-center); padding: 0.8em; font-weight: 600; }
-  .center span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden; overflow-wrap: anywhere; hyphens: auto; }
+  .center { background: var(--center); color: var(--on-center); padding: 0.8em; font-weight: 600; border: 0; gap: 0.3em; }
+  .center:hover, .center.selected { box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--need); }
+  .more { font-weight: 500; font-size: 0.8em; opacity: 0.75; }
+  .more::after { content: ' ›'; }
+  .center span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; line-clamp: 4; overflow: hidden; overflow-wrap: anywhere; hyphens: auto; }
   .bubble { padding: 2px; overflow: hidden; touch-action: none; cursor: grab; user-select: none; transition: background-color 0.3s, color 0.3s, opacity 0.3s, box-shadow 0.2s; }
   .bubble span { max-width: 100%; hyphens: auto; overflow-wrap: break-word; }
   .bubble.open { background: var(--open); border: 1.5px dashed var(--open-line); }

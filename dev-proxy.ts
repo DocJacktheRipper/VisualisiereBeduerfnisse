@@ -1,4 +1,5 @@
 import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
 import { loadEnv, type Plugin } from 'vite';
 
 const TARGETS: Record<string, string> = {
@@ -43,11 +44,13 @@ export function mistralDevProxy(): Plugin {
           });
           res.statusCode = upstream.status;
           res.setHeader('Content-Type', upstream.headers.get('content-type') ?? 'application/json');
-          if (upstream.body) Readable.fromWeb(upstream.body as never).pipe(res);
+          // pipeline statt pipe: Bricht der Browser ab (Pop-up zu), endet das sauber,
+          // statt als unbehandelter Fehler den ganzen Entwicklungsserver zu beenden.
+          if (upstream.body) await pipeline(Readable.fromWeb(upstream.body as never), res);
           else res.end();
         } catch {
           if (!res.headersSent) res.statusCode = 502;
-          res.end();
+          if (!res.writableEnded) res.destroy();
         }
       });
     },

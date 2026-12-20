@@ -112,3 +112,32 @@ describe('Vorschläge aus dem Gespräch', () => {
     expect(user!.content).toContain(session.bubbles[2]!.label);
   });
 });
+
+describe('Problem in der Mitte', () => {
+  it('was erzählt wurde, fließt in alle Vorschläge ein', async () => {
+    const { setProblemChat, setProblemNote } = await import('../src/core/session');
+    const { buildRelatedMessages } = await import('../src/providers/mistral/prompts');
+    let session = createSession('Ich schiebe die Steuererklärung auf', null, example.suggestions.slice(0, 2));
+    session = setProblemChat(session, [
+      { role: 'assistant', text: 'Was ist zuletzt passiert?' },
+      { role: 'user', text: 'Ich habe Angst vor einer Nachzahlung.' },
+    ]);
+    session = setProblemNote(session, 'since', 'Seit dem Jobwechsel.');
+    const told = (text: string) => expect(text).toContain('Ich habe Angst vor einer Nachzahlung.');
+    told(buildSuggestMessages(session, 3)[1]!.content);
+    told(buildChatMessages(session, session.bubbles[0]!, [])[0]!.content);
+    expect(buildSuggestMessages(session, 3)[1]!.content).toContain('Seit dem Jobwechsel.');
+    expect(buildSuggestMessages(session, 3)[1]!.content).not.toContain('Was ist zuletzt passiert?');
+    expect(buildRelatedMessages(session, null, session.problemChat!, 2)[0]!.content).toContain('das Problem selbst');
+  });
+
+  it('ein von der KI eröffnetes Gespräch beginnt für die API mit der Person', () => {
+    const session = createSession('P', null, []);
+    const messages = buildChatMessages(session, null, [
+      { role: 'assistant', text: 'Erzähl mal.' },
+      { role: 'user', text: 'Also …' },
+    ]);
+    expect(messages.map((m) => m.role)).toEqual(['system', 'user', 'assistant', 'user']);
+    expect(messages[0]!.content).toContain('in der Mitte der Karte');
+  });
+});

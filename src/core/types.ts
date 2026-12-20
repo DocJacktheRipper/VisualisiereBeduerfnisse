@@ -44,4 +44,7 @@ export interface Session {
   problem: string;
   feelingId: string | null;
   bubbles: Bubble[];
+  /** Was die Person über das Problem selbst erzählt hat (Mitte der Karte). */
+  problemChat?: ChatMessage[];
+  problemNotes?: Record<string, string>;
 }
