@@ -12,6 +12,8 @@ export interface Suggestion {
   label: string;
   /** Als Frage formuliert, nie als Feststellung. */
   question: string;
+  /** Ein Satz, wie das allgemein mit so einem Problem zusammenhängen kann. */
+  why?: string;
   /** Bezug zur Bedürfnisliste in needs.ts, falls vorhanden. */
   needId?: string;
 }

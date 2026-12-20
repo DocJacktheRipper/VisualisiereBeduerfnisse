@@ -24,8 +24,9 @@ export function createMistralProvider(config: MistralConfig): Provider {
       config,
       {
         messages,
-        temperature: 0.6,
-        max_tokens: 1200 + extraTokens,
+        // Niedriger als im Chat: klarere, geradlinigere Formulierungen.
+        temperature: 0.35,
+        max_tokens: 1400 + extraTokens,
         response_format: { type: 'json_schema', json_schema: SUGGEST_SCHEMA },
         ...reasoning,
       },

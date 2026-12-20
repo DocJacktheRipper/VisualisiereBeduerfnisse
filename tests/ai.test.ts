@@ -40,7 +40,7 @@ describe('Mistral-Prompts', () => {
     const text = JSON.stringify({
       crisis: false,
       suggestions: [
-        { kind: 'need', label: 'Sicherheit', question: 'Brauchst du Halt?', needId: 'security' },
+        { kind: 'need', label: 'Sicherheit', why: 'Unsicherheit macht *müde*.', question: 'Brauchst du Halt?', needId: 'security' },
         { kind: 'need', label: session.bubbles[0]!.label, question: 'doppelt', needId: 'recognition' },
         { kind: 'quatsch', label: 'X', question: 'Y', needId: 'none' },
         { kind: 'reason', label: 'Grübeln', question: 'Kreisen Gedanken?', needId: 'security' },
@@ -49,7 +49,7 @@ describe('Mistral-Prompts', () => {
     });
     const result = parseSuggestResult(text, session.bubbles, 3);
     expect(result.suggestions).toEqual([
-      { kind: 'need', label: 'Sicherheit', question: 'Brauchst du Halt?', needId: 'security' },
+      { kind: 'need', label: 'Sicherheit', why: 'Unsicherheit macht müde.', question: 'Brauchst du Halt?', needId: 'security' },
       { kind: 'reason', label: 'Grübeln', question: 'Kreisen Gedanken?' },
     ]);
     expect(parseSuggestResult('{"crisis":true,"suggestions":[]}', [], 3).crisis).toBe(true);
@@ -64,7 +64,7 @@ describe('Mistral-Prompts', () => {
   });
 
   it('Schema verlangt alle Felder (strict)', () => {
-    expect(SUGGEST_SCHEMA.schema.properties.suggestions.items.required).toEqual(['kind', 'label', 'question', 'needId']);
+    expect(SUGGEST_SCHEMA.schema.properties.suggestions.items.required).toEqual(['kind', 'label', 'why', 'question', 'needId']);
   });
 });
 

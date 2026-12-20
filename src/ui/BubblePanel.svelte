@@ -126,7 +126,8 @@
     </div>
     <button class="close" aria-label="Pop-up schließen" onclick={close}>⌄</button>
   </div>
-  <p>{bubble.question}</p>
+  {#if bubble.why}<p class="why small muted">{bubble.why}</p>{/if}
+  <p class="question">{bubble.question}</p>
 
   <div class="decide">
     <button class="btn" aria-pressed={bubble.status === 'rejected'} onclick={() => change(toggleRejected(session, bubble.id))}>
@@ -211,6 +212,8 @@
   .top { display: flex; justify-content: space-between; align-items: start; }
   h2 { font-size: 1.2rem; line-height: 1.2; outline: none; overflow-wrap: anywhere; }
   .close { border: 0; background: none; width: 44px; height: 44px; margin: -0.5rem -0.5rem 0 0; font-size: 1.4rem; }
+  .why { margin-bottom: -0.3rem; }
+  .question { font-weight: 600; }
   .decide { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
   [aria-pressed='true'] { background: var(--center); color: var(--on-center); border-color: var(--center); }
   .slider > span { display: flex; justify-content: space-between; }

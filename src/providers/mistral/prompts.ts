@@ -46,19 +46,30 @@ Qualität:
 - Decke verschiedene Richtungen ab, das Plausibelste zuerst. Keine zwei Vorschläge, die fast dasselbe meinen.
 - Gründe und Bedürfnisse etwa ausgewogen mischen.
 
+Sprache der Fragen (wichtig, die Person soll sie beim ersten Lesen verstehen):
+- Genau ein Gedanke pro Frage. Nicht zwei Aussagen mit „und“ oder „oder“ verbinden, keine Nebensatz-Ketten.
+- Kurze, alltägliche Wörter. Keine abstrakten Begriffe wie „Energie tragen“, „Sinnhaftigkeit“, „Selbstwirksamkeit“.
+- Man muss mit Ja, Nein oder „teilweise“ antworten können.
+- Gute Anfänge: „Kann es sein, dass du …?“, „Hast du Sorge, dass …?“, „Geht es dir auch darum, …?“, „Fehlt dir gerade …?“, „Willst du …?“
+- Lies jede Frage zum Schluss noch einmal: Ergibt sie für sich allein Sinn? Sonst formuliere sie einfacher.
+
 Felder:
 - analysis: zuerst, höchstens 60 Wörter, nur für dich: Was liest du aus dem Text, welche Richtungen siehst du? Die Person sieht das nicht.
 - label: höchstens 4 Wörter.
+- why: ein Satz, höchstens 20 Wörter, der allgemein erklärt, wie dieser Grund oder dieses Bedürfnis mit so einem Problem zusammenhängen kann, etwa „Wer nicht weiß, wofür er lernt, verliert oft den Antrieb.“ Keine Behauptung über die Person, keine Frage.
 - needId: bei Bedürfnissen die passende id, bei Gründen "none".
-- question: höchstens 20 Wörter, Du-Form.
+- question: höchstens 15 Wörter, Du-Form, nach den Sprachregeln oben.
 - crisis: true nur bei Hinweisen auf Suizidgedanken, Selbstverletzung, Gewalt oder akute Gefahr.
 
 Beispiel für ein anderes Problem, „Ich scrolle abends stundenlang am Handy, obwohl ich müde bin“:
-- Grund „Der Tag gehört anderen“: Ist der Abend die einzige Zeit, über die du ganz allein bestimmst?
-- Bedürfnis „Autonomie“: Holst du dir beim Scrollen ein Stück Freiheit zurück, das tagsüber fehlt?
-- Grund „Gedanken vermeiden“: Kommen unangenehme Gedanken hoch, sobald es still wird?
-- Bedürfnis „Innere Ruhe“: Suchst du eigentlich Entspannung und findest sie dort nicht ganz?
-Schlecht wären: „Ruhe – Was würde dir helfen, früher ins Bett zu gehen?“ (Ratschlag) oder „Zugehörigkeit – Fühlst du dich allein?“ (folgt nicht aus dem Text).`;
+- Grund „Der Tag gehört anderen“. why: Wenn der Tag voller Pflichten ist, wird der Abend oft zur einzigen freien Zeit. question: Ist der Abend die einzige Zeit, die wirklich dir gehört?
+- Bedürfnis „Autonomie“. why: Scrollen kann sich anfühlen, als würde man endlich selbst entscheiden. question: Willst du dir abends ein Stück Freiheit zurückholen?
+- Grund „Gedanken vermeiden“. why: Sobald es still wird, melden sich oft Sorgen, und das Handy lenkt davon ab. question: Kommen unangenehme Gedanken hoch, wenn du das Handy weglegst?
+- Bedürfnis „Innere Ruhe“. why: Viele suchen beim Scrollen Entspannung, finden sie dort aber nur kurz. question: Sehnst du dich abends eigentlich nach Ruhe?
+Schlecht wären:
+- „Ruhe – Was würde dir helfen, früher ins Bett zu gehen?“ (Ratschlag statt Vermutung)
+- „Zugehörigkeit – Fühlst du dich allein?“ (folgt nicht aus dem Text)
+- „Sinn – Gibt es etwas, das deine Energie gerade nicht mehr trägt und dir Sinn gibt?“ (zwei Gedanken vermischt, unverständlich)`;
 
 /** JSON-Schema für die strukturierte Antwort von Mistral. */
 export const SUGGEST_SCHEMA = {
@@ -76,10 +87,11 @@ export const SUGGEST_SCHEMA = {
         items: {
           type: 'object',
           additionalProperties: false,
-          required: ['kind', 'label', 'question', 'needId'],
+          required: ['kind', 'label', 'why', 'question', 'needId'],
           properties: {
             kind: { type: 'string', enum: ['reason', 'need'] },
             label: { type: 'string' },
+            why: { type: 'string' },
             question: { type: 'string' },
             needId: { type: 'string', enum: [...NEED_IDS, 'none'] },
           },
@@ -125,11 +137,12 @@ export function parseSuggestResult(text: string, existing: Bubble[], count: numb
     const clean = (value: unknown, max: number) => (typeof value === 'string' ? value.replace(/[*_`#]/g, '').trim().slice(0, max) : '');
     const label = clean(item.label, 40);
     const question = clean(item.question, 200);
+    const why = clean(item.why, 240);
     const kind = item.kind === 'need' || item.kind === 'reason' ? item.kind : null;
     if (!label || !question || !kind || seen.has(label.toLowerCase())) continue;
     seen.add(label.toLowerCase());
     const needId = typeof item.needId === 'string' && NEED_IDS.includes(item.needId) ? item.needId : undefined;
-    suggestions.push({ kind, label, question, ...(kind === 'need' && needId ? { needId } : {}) });
+    suggestions.push({ kind, label, question, ...(why ? { why } : {}), ...(kind === 'need' && needId ? { needId } : {}) });
   }
   return { suggestions: suggestions.slice(0, count), crisis: data.crisis === true };
 }
