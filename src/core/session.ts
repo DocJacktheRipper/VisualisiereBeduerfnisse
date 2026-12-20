@@ -69,18 +69,13 @@ function update(session: Session, id: string, change: (b: Bubble) => Partial<Bub
 }
 
 /** Nochmal antippen nimmt die Entscheidung zurück. */
-export function toggleFits(session: Session, id: string): Session {
-  return update(session, id, (b) =>
-    b.status === 'fits'
-      ? { status: 'open', weight: null }
-      : { status: 'fits', weight: b.weight ?? DEFAULT_WEIGHT },
-  );
+/** Bestätigt „spielt mit“ (mit bisherigem Gewicht oder dem Standard), ohne umzuschalten. */
+export function confirmFits(session: Session, id: string): Session {
+  return update(session, id, (b) => ({ status: 'fits', weight: b.weight ?? DEFAULT_WEIGHT }));
 }
 
-export function toggleRejected(session: Session, id: string): Session {
-  return update(session, id, (b) =>
-    b.status === 'rejected' ? { status: 'open', weight: null } : { status: 'rejected', weight: null },
-  );
+export function reject(session: Session, id: string): Session {
+  return update(session, id, () => ({ status: 'rejected', weight: null }));
 }
 
 /** Wer den Slider bewegt, sagt damit auch: Das trifft (so sehr) zu. */

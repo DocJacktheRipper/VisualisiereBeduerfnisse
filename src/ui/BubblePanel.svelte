@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { addSuggestions, DEFAULT_WEIGHT, MAX_BUBBLES, removeBubble, setChat, setNote, setPin, setWeight, toggleFits, toggleRejected } from '../core/session';
+  import { addSuggestions, confirmFits, DEFAULT_WEIGHT, MAX_BUBBLES, reject, removeBubble, setChat, setNote, setPin, setWeight } from '../core/session';
   import { TOPICS } from '../core/topics';
   import type { Bubble, Session } from '../core/types';
   import type { Provider } from '../providers/types';
@@ -16,6 +16,12 @@
 
   let heading: HTMLElement;
   $effect(() => heading.focus({ preventScroll: true }));
+
+  /** Die Entscheidung schließt das Pop-up: zuerst gewichten, dann bestätigen. */
+  function decide(next: Session) {
+    change(next);
+    close();
+  }
 
   function remove() {
     close();
@@ -34,21 +40,21 @@
   {#if bubble.why}<p class="why small muted">{bubble.why}</p>{/if}
   <p class="question">{bubble.question}</p>
 
-  <div class="decide">
-    <button class="btn" aria-pressed={bubble.status === 'rejected'} onclick={() => change(toggleRejected(session, bubble.id))}>
-      <span aria-hidden="true">✕</span> Eher nicht
-    </button>
-    <button class="btn" aria-pressed={bubble.status === 'fits'} onclick={() => change(toggleFits(session, bubble.id))}>
-      <span aria-hidden="true">✓</span> Spielt mit
-    </button>
-  </div>
-
   <label class="slider">
     <span><span>Wie stark spielt das mit?</span><output>{bubble.weight === null ? '–' : `${bubble.weight} %`}</output></span>
     <input type="range" min="0" max="100" step="5" value={bubble.weight ?? DEFAULT_WEIGHT} class={{ unset: bubble.weight === null }}
       style:accent-color="var(--{bubble.kind})"
       oninput={(e) => change(setWeight(session, bubble.id, e.currentTarget.valueAsNumber))} />
   </label>
+
+  <div class="decide">
+    <button class="btn" aria-pressed={bubble.status === 'rejected'} onclick={() => decide(reject(session, bubble.id))}>
+      <span aria-hidden="true">✕</span> Passt nicht
+    </button>
+    <button class="btn primary" aria-pressed={bubble.status === 'fits'} onclick={() => decide(confirmFits(session, bubble.id))}>
+      <span aria-hidden="true">✓</span> Spielt mit
+    </button>
+  </div>
 
   <Conversation
     topics={TOPICS}

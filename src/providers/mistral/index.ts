@@ -6,6 +6,8 @@ import type { ApiMessage } from './prompts';
 import { buildChatMessages, buildRelatedMessages, buildSuggestMessages, parseSuggestResult, SUGGEST_SCHEMA } from './prompts';
 
 export const MISTRAL_DEFAULT_MODEL = 'mistral-small-latest';
+/** Large fragt im Gespräch deutlich genauer nach, braucht aber 5 bis 25 Sekunden pro Antwort. */
+export const MISTRAL_DEFAULT_CHAT_MODEL = 'mistral-large-latest';
 
 /**
  * Large denkt immer erst nach (mindestens „low“) und braucht dafür Platz im
@@ -18,6 +20,8 @@ function thinking(model: string) {
 
 export function createMistralProvider(config: MistralConfig): Provider {
   const { extraTokens, ...reasoning } = thinking(config.model);
+  const chatModel = config.chatModel || config.model;
+  const { extraTokens: chatExtra, ...chatReasoning } = thinking(chatModel);
 
   async function structured(messages: ApiMessage[], existing: Bubble[], count: number, signal?: AbortSignal) {
     const text = await complete(
@@ -41,14 +45,14 @@ export function createMistralProvider(config: MistralConfig): Provider {
 
   return {
     id: 'mistral',
-    name: `Mistral (${config.model})`,
+    name: `Mistral (${config.model}${chatModel !== config.model ? `, Chat: ${chatModel}` : ''})`,
     suggest: (context, count, signal) => structured(buildSuggestMessages(context, count), context.bubbles, count, signal),
     related: (session, bubble, messages, count, signal) =>
       structured(buildRelatedMessages(session, bubble, messages, count), session.bubbles, count, signal),
     chat(session, bubble, messages, signal) {
       return stream(
-        config,
-        { messages: buildChatMessages(session, bubble, messages), temperature: 0.7, max_tokens: 600 + extraTokens, ...reasoning },
+        { ...config, model: chatModel },
+        { messages: buildChatMessages(session, bubble, messages), temperature: 0.7, max_tokens: 600 + chatExtra, ...chatReasoning },
         signal,
       );
     },

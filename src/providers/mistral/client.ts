@@ -6,7 +6,10 @@ export interface MistralConfig {
   baseUrl: string;
   /** Leer, wenn der Entwicklungsserver den Schlüssel aus .env ergänzt. */
   apiKey: string;
+  /** Für die Bubble-Vorschläge (strukturiert, soll schnell sein). */
   model: string;
+  /** Für die Gespräche; fehlt es, gilt `model`. */
+  chatModel?: string;
 }
 
 interface Body {

@@ -1,5 +1,5 @@
 import { demoProvider } from '../providers/demo';
-import { createMistralProvider, MISTRAL_DEFAULT_MODEL } from '../providers/mistral';
+import { createMistralProvider, MISTRAL_DEFAULT_CHAT_MODEL, MISTRAL_DEFAULT_MODEL } from '../providers/mistral';
 import type { Provider } from '../providers/types';
 
 export type Region = 'eu' | 'global';
@@ -10,6 +10,7 @@ interface Stored {
   remember: boolean;
   region: Region;
   model: string;
+  chatModel: string;
 }
 
 const STORAGE_KEY = 'visbed.settings';
@@ -30,6 +31,7 @@ export const settings = $state<Stored>({
   remember: saved?.remember ?? false,
   region: saved?.region ?? 'eu',
   model: saved?.model || MISTRAL_DEFAULT_MODEL,
+  chatModel: saved?.chatModel || MISTRAL_DEFAULT_CHAT_MODEL,
 });
 
 /** Nur im Entwicklungsserver: Schlüssel aus .env, bleibt auf dem Server. */
@@ -61,5 +63,6 @@ export function currentProvider(): Provider {
     apiKey: key,
     baseUrl: key ? `https://api${settings.region === 'eu' ? '.eu' : ''}.mistral.ai` : `/api/mistral/${settings.region}`,
     model: settings.model.trim() || MISTRAL_DEFAULT_MODEL,
+    chatModel: settings.chatModel.trim() || MISTRAL_DEFAULT_CHAT_MODEL,
   });
 }

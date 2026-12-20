@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { addSuggestions, createSession, INITIAL_COUNT, MAX_BUBBLES, MORE_COUNT, toggleRejected } from '../src/core/session';
+import { addSuggestions, createSession, INITIAL_COUNT, MAX_BUBBLES, MORE_COUNT, reject } from '../src/core/session';
 import { demoProvider, EXAMPLES } from '../src/providers/demo';
 import { createSseParser, textOf } from '../src/providers/mistral/client';
 import { BASE_RULES, buildChatMessages, buildSuggestMessages, parseSuggestResult, SUGGEST_SCHEMA } from '../src/providers/mistral/prompts';
@@ -25,7 +25,7 @@ describe('Irgendwas fehlt (Demo)', () => {
 });
 
 describe('Mistral-Prompts', () => {
-  const session = toggleRejected(createSession('Ich schlafe schlecht', 'anxious', example.suggestions.slice(0, 2)), 'b1');
+  const session = reject(createSession('Ich schlafe schlecht', 'anxious', example.suggestions.slice(0, 2)), 'b1');
 
   it('nennt Problem, Gefühl, Vorhandenes und Abgelehntes', () => {
     const [system, user] = buildSuggestMessages(session, 3);

@@ -167,7 +167,7 @@
       {#each messages as m}
         <p class={m.role}>{m.text}</p>
       {/each}
-      {#if streaming !== null}<p class="assistant">{streaming || '…'}</p>{/if}
+      {#if streaming !== null}<p class={['assistant', { thinking: !streaming }]}>{streaming || 'denkt nach …'}</p>{/if}
     </div>
     {#if chatError}<p class="error small" role="alert">{chatError}</p>{/if}
     {#if related.length || relatedLoading}
@@ -205,6 +205,7 @@
   .log p { padding: 0.5rem 0.75rem; border-radius: 14px; max-width: 92%; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.95rem; }
   .log .user { justify-self: end; background: var(--center); color: var(--on-center); border-bottom-right-radius: 4px; }
   .log .assistant { justify-self: start; background: var(--surface); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
+  .log .thinking { color: var(--muted); font-style: italic; }
   .chat form { display: grid; gap: 0.4rem; justify-items: end; }
   .error { color: var(--reason); font-weight: 600; }
   .related { display: grid; gap: 0.4rem; padding: 0.6rem; border: 1px dashed var(--open-line); border-radius: 14px; }

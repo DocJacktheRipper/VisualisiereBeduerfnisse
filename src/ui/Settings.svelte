@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { MISTRAL_DEFAULT_MODEL } from '../providers/mistral';
+  import { MISTRAL_DEFAULT_CHAT_MODEL, MISTRAL_DEFAULT_MODEL } from '../providers/mistral';
   import { devKey, mistralReady, saveSettings, settings } from './settings.svelte';
 
   let dialog: HTMLDialogElement;
@@ -38,9 +38,13 @@
           <option value="global">Global</option>
         </select>
       </label>
-      <label>Modell
+      <label>Modell für Vorschläge
         <input class="field" spellcheck="false" bind:value={settings.model} placeholder={MISTRAL_DEFAULT_MODEL} />
       </label>
+      <label>Modell für Gespräche
+        <input class="field" spellcheck="false" bind:value={settings.chatModel} placeholder={MISTRAL_DEFAULT_CHAT_MODEL} />
+      </label>
+      <p class="muted small">Small ist schnell (rund 2 Sekunden). Large fragt im Gespräch genauer nach, braucht aber 5 bis 25 Sekunden.</p>
       {#if !mistralReady()}
         <p class="warn small" role="status">Ohne Schlüssel läuft weiter die Demo.</p>
       {:else if devKey.available && !settings.apiKey.trim()}

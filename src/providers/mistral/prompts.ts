@@ -47,7 +47,7 @@ Qualität:
 - Gründe und Bedürfnisse etwa ausgewogen mischen.
 
 Richtung der Fragen (sehr wichtig):
-Die Person antwortet mit „Spielt mit“ oder „Eher nicht“ und gewichtet dann, wie stark etwas zu ihrem Problem beiträgt. Darum muss „Ja“ immer bedeuten: Das ist ein Teil meines Problems.
+Die Person antwortet mit „Spielt mit“ oder „Passt nicht“ und gewichtet vorher, wie stark etwas zu ihrem Problem beiträgt. Darum muss „Ja“ immer bedeuten: Das ist ein Teil meines Problems.
 - Bei Bedürfnissen fragst du nach dem, was fehlt, bedroht ist oder ersehnt wird („Fehlt dir …?“, „Sehnst du dich nach …?“, „Hast du Sorge, … zu verlieren?“). Nie nach dem, was schon da ist oder gut läuft.
 - Bei Gründen fragst du, ob dieser Treiber bei ihr wirkt („Hast du Sorge, dass …?“, „Kann es sein, dass du …?“).
 - Der why-Satz erklärt, wie der Mangel oder Treiber so ein Problem verstärken kann, nicht was helfen oder lindern würde. Er wertet nicht und unterstellt nichts (nicht: „misst der Beziehung zu viel Bedeutung bei“).

@@ -16,14 +16,17 @@ describe('session', () => {
   });
 
   it('Haken, Kreuz und Slider ändern nur die gewählte Bubble', () => {
-    let session = s.toggleFits(start(), 'b0');
+    let session = s.confirmFits(start(), 'b0');
     expect(session.bubbles[0]).toMatchObject({ status: 'fits', weight: 50 });
     session = s.setWeight(session, 'b0', 180);
     expect(session.bubbles[0]!.weight).toBe(100);
-    session = s.toggleRejected(session, 'b0');
+    // Bestätigen schaltet nicht um und behält das Gewicht vom Slider.
+    session = s.confirmFits(session, 'b0');
+    expect(session.bubbles[0]).toMatchObject({ status: 'fits', weight: 100 });
+    session = s.reject(session, 'b0');
     expect(session.bubbles[0]).toMatchObject({ status: 'rejected', weight: null });
-    session = s.toggleRejected(session, 'b0');
-    expect(session.bubbles[0]!.status).toBe('open');
+    session = s.reject(session, 'b0');
+    expect(session.bubbles[0]!.status).toBe('rejected');
     expect(session.bubbles[1]).toEqual(start().bubbles[1]);
   });
 
@@ -45,7 +48,7 @@ describe('summary', () => {
   it('Anteile ergeben genau 100, Abgelehntes zählt nicht', () => {
     let session = start();
     for (const id of ['b0', 'b2', 'b4']) session = s.setWeight(session, id, 33);
-    session = s.toggleRejected(session, 'b6');
+    session = s.reject(session, 'b6');
     const rows = summarize(session, 'need');
     expect(rows).toHaveLength(3);
     expect(rows.reduce((sum, r) => sum + r.share, 0)).toBe(100);
