@@ -33,7 +33,7 @@ describe('Mistral-Prompts', () => {
     expect(system!.content).toContain('0800 111 0 111');
     expect(user!.content).toContain('Ich schlafe schlecht');
     expect(user!.content).toContain('ängstlich');
-    expect(user!.content).toContain(`„${session.bubbles[1]!.label}“ (passt eher nicht)`);
+    expect(user!.content).toContain(`„${session.bubbles[1]!.label}“ (spielt eher nicht mit)`);
   });
 
   it('prüft die Antwort und wirft Doppeltes und Kaputtes heraus', () => {

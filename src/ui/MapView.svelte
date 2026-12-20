@@ -162,7 +162,7 @@
     adding = false;
   }
 
-  const stateText = { open: 'Vermutung', fits: 'passt', rejected: 'passt eher nicht' };
+  const stateText = { open: 'Vermutung', fits: 'spielt mit', rejected: 'eher nicht' };
 </script>
 
 <svelte:window onkeydown={(e) => e.key === 'Escape' && selected && close()} onpointerdown={closeOnOutside} />

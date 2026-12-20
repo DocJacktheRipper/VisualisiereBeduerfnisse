@@ -24,7 +24,7 @@
     <div>
       <h2>{group.title}</h2>
       <table>
-        <thead><tr><th>Name</th><th class="num">Trifft zu</th><th class="num">Anteil</th></tr></thead>
+        <thead><tr><th>Name</th><th class="num">Spielt mit</th><th class="num">Anteil</th></tr></thead>
         <tbody>
           {#each group.rows as row (row.bubble.id)}
             <tr>
@@ -45,7 +45,7 @@
 
   {#if groups.length}
     <p class="muted small">
-      „Trifft zu“ ist deine Einschätzung. Der Anteil setzt sie ins Verhältnis zu den anderen in derselben Gruppe. Das ist
+      „Spielt mit“ ist deine Einschätzung, wie stark etwas zu deinem Problem beiträgt. Der Anteil setzt sie ins Verhältnis zu den anderen in derselben Gruppe. Das ist
       eine Momentaufnahme, kein Messwert.
       {#if open}{open === 1 ? 'Eine Vermutung ist' : `${open} Vermutungen sind`} noch offen.{/if}
     </p>

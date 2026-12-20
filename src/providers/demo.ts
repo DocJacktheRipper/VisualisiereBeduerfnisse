@@ -26,7 +26,7 @@ export const EXAMPLES: Example[] = [
       reason('Unklares Ziel', 'Weißt du vielleicht selbst noch nicht genau, was du erreichen willst?'),
       need('autonomy', 'Möchtest du mehr mitbestimmen, wie du arbeitest?'),
       reason('Schlechte Erfahrung', 'Ist ein ähnliches Gespräch früher einmal schiefgelaufen?'),
-      need('competence', 'Möchtest du im Gespräch souverän wirken und fürchtest, dass es nicht klappt?'),
+      need('competence', 'Hast du Sorge, im Gespräch nicht souverän zu wirken?'),
     ],
   },
   {
@@ -34,7 +34,7 @@ export const EXAMPLES: Example[] = [
     suggestions: [
       need('community', 'Wünschst du dir, selbstverständlich dazuzugehören?'),
       reason('Selten eingeladen', 'Erfährst du oft erst hinterher von Treffen?'),
-      need('relatedness', 'Fehlt dir eher eine enge, vertraute Person als eine ganze Gruppe?'),
+      need('relatedness', 'Fehlt dir eine enge, vertraute Person?'),
       reason('Andere Interessen', 'Habt ihr euch in unterschiedliche Richtungen entwickelt?'),
       need('recognition', 'Möchtest du, dass die anderen dich mehr wahrnehmen?'),
       reason('Ich melde mich kaum', 'Wartest du eher darauf, dass andere auf dich zukommen?'),
@@ -44,11 +44,11 @@ export const EXAMPLES: Example[] = [
   {
     problem: 'Ich komme abends nicht zur Ruhe und scrolle stundenlang am Handy.',
     suggestions: [
-      need('comfort', 'Suchst du eigentlich nach Entspannung und einem freien Kopf?'),
+      need('comfort', 'Sehnst du dich abends eigentlich nach einem freien Kopf?'),
       reason('Tag war fremdbestimmt', 'Ist der Abend die einzige Zeit, die wirklich dir gehört?'),
       need('autonomy', 'Möchtest du mehr Zeit haben, über die du selbst bestimmst?'),
       reason('Sorgen kommen hoch', 'Tauchen Gedanken auf, sobald es still wird?'),
-      need('stimulation', 'War der Tag eintönig, sodass du abends noch etwas erleben möchtest?'),
+      need('stimulation', 'Fehlt dir tagsüber etwas, das dich anregt?'),
       need('relatedness', 'Suchst du am Handy auch Kontakt zu anderen?'),
       need('fitness', 'Ist dein Körper müde, ohne dass du ihm die Pause gibst?'),
     ],

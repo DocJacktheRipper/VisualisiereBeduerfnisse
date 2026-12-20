@@ -3,7 +3,7 @@
 
 export type BubbleKind = 'reason' | 'need';
 
-/** open = Vermutung (grau), fits = passt, rejected = passt eher nicht */
+/** open = Vermutung (grau), fits = spielt beim Problem mit, rejected = eher nicht */
 export type BubbleStatus = 'open' | 'fits' | 'rejected';
 
 /** Was ein Anbieter (Beispiele oder später eine KI) vorschlägt. */
@@ -21,7 +21,7 @@ export interface Suggestion {
 export interface Bubble extends Suggestion {
   id: string;
   status: BubbleStatus;
-  /** 0–100, "Wie sehr trifft das zu?". null, solange nichts eingeschätzt wurde. */
+  /** 0–100, "Wie stark spielt das mit?". null, solange nichts eingeschätzt wurde. */
   weight: number | null;
   /** Eigene Gedanken je Beleuchtungspunkt. */
   notes: Record<string, string>;

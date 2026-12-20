@@ -134,12 +134,12 @@
       <span aria-hidden="true">✕</span> Eher nicht
     </button>
     <button class="btn" aria-pressed={bubble.status === 'fits'} onclick={() => change(toggleFits(session, bubble.id))}>
-      <span aria-hidden="true">✓</span> Passt
+      <span aria-hidden="true">✓</span> Spielt mit
     </button>
   </div>
 
   <label class="slider">
-    <span><span>Wie sehr trifft das zu?</span><output>{bubble.weight === null ? '–' : `${bubble.weight} %`}</output></span>
+    <span><span>Wie stark spielt das mit?</span><output>{bubble.weight === null ? '–' : `${bubble.weight} %`}</output></span>
     <input type="range" min="0" max="100" step="5" value={bubble.weight ?? DEFAULT_WEIGHT} class={{ unset: bubble.weight === null }}
       style:accent-color="var(--{bubble.kind})"
       oninput={(e) => change(setWeight(session, bubble.id, e.currentTarget.valueAsNumber))} />

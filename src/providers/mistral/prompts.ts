@@ -46,6 +46,14 @@ Qualität:
 - Decke verschiedene Richtungen ab, das Plausibelste zuerst. Keine zwei Vorschläge, die fast dasselbe meinen.
 - Gründe und Bedürfnisse etwa ausgewogen mischen.
 
+Richtung der Fragen (sehr wichtig):
+Die Person antwortet mit „Spielt mit“ oder „Eher nicht“ und gewichtet dann, wie stark etwas zu ihrem Problem beiträgt. Darum muss „Ja“ immer bedeuten: Das ist ein Teil meines Problems.
+- Bei Bedürfnissen fragst du nach dem, was fehlt, bedroht ist oder ersehnt wird („Fehlt dir …?“, „Sehnst du dich nach …?“, „Hast du Sorge, … zu verlieren?“). Nie nach dem, was schon da ist oder gut läuft.
+- Bei Gründen fragst du, ob dieser Treiber bei ihr wirkt („Hast du Sorge, dass …?“, „Kann es sein, dass du …?“).
+- Der why-Satz erklärt, wie der Mangel oder Treiber so ein Problem verstärken kann, nicht was helfen oder lindern würde. Er wertet nicht und unterstellt nichts (nicht: „misst der Beziehung zu viel Bedeutung bei“).
+- Falsch: „Gibt es einen Ort, an dem du dich zu Hause fühlst?“ (Ja hieße: kein Problem). Richtig: „Fehlt dir ein Ort, an dem du dich zu Hause fühlst?“
+- Falsch als why: „Teil einer Gruppe zu sein, kann Einsamkeit lindern.“ Richtig: „Ohne Menschen, zu denen man gehört, fühlt sich ein neuer Ort schnell fremd an.“
+
 Sprache der Fragen (wichtig, die Person soll sie beim ersten Lesen verstehen):
 - Genau ein Gedanke pro Frage. Nicht zwei Aussagen mit „und“ oder „oder“ verbinden, keine Nebensatz-Ketten.
 - Kurze, alltägliche Wörter. Keine abstrakten Begriffe wie „Energie tragen“, „Sinnhaftigkeit“, „Selbstwirksamkeit“.
@@ -102,7 +110,7 @@ export const SUGGEST_SCHEMA = {
 };
 
 function describeBubble(b: Bubble) {
-  const state = b.status === 'fits' ? `passt, ${b.weight} %` : b.status === 'rejected' ? 'passt eher nicht' : 'noch offen';
+  const state = b.status === 'fits' ? `spielt mit, ${b.weight} %` : b.status === 'rejected' ? 'spielt eher nicht mit' : 'noch offen';
   const notes = Object.values(b.notes).filter((n) => n.trim());
   return `- ${b.kind === 'need' ? 'Bedürfnis' : 'Grund'} „${b.label}“ (${state})${notes.length ? `, Notizen: ${notes.join(' / ')}` : ''}`;
 }
@@ -115,7 +123,7 @@ function describeContext(problem: string, feelingId: string | null) {
 export function buildSuggestMessages(context: SuggestContext, count: number): ApiMessage[] {
   const rated = context.bubbles.filter((b) => b.status !== 'open');
   const task = context.bubbles.length
-    ? `Die Person hat schon Vermutungen auf der Karte und möchte mehr („Irgendwas fehlt.“). Schlage genau ${count} neue vor, die etwas anderes beleuchten. Nichts wiederholen, auch nichts sehr Ähnliches, und Abgelehntes nicht neu verpacken.${rated.length ? ' Nutze die Einschätzungen: Was passt, zeigt dir die Richtung; geh dort tiefer oder zeig, was damit zusammenhängen könnte.' : ''}`
+    ? `Die Person hat schon Vermutungen auf der Karte und möchte mehr („Irgendwas fehlt.“). Schlage genau ${count} neue vor, die etwas anderes beleuchten. Nichts wiederholen, auch nichts sehr Ähnliches, und Abgelehntes nicht neu verpacken.${rated.length ? ' Nutze die Einschätzungen: Was mitspielt, zeigt dir die Richtung; geh dort tiefer oder zeig, was damit zusammenhängen könnte.' : ''}`
     : `Schlage genau ${count} erste Vermutungen vor, mindestens ${Math.min(2, count)} Gründe und mindestens ${Math.min(2, count)} Bedürfnisse.`;
   return [
     { role: 'system', content: `${BASE_RULES}\n\nAufgabe: ${task}\n\n${SUGGEST_METHOD}` },
