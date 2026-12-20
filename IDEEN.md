@@ -51,6 +51,11 @@ Ziel: für sich ausloten, welche Aspekte, Gründe und Bedürfnisse hinter einem 
 - Start mit 5 Bubbles, höchstens 12.
 - Eigener Schlüssel in den Einstellungen (direkt aus dem Browser, EU-Rechenzentrum voreingestellt) oder beim Entwickeln aus `.env` über den Entwicklungsserver.
 - Vorschläge aus dem Gespräch (Idee von Jack): Nach jeder Chat-Antwort prüft die KI, ob weitere Gründe/Bedürfnisse anklingen (0–2). Sie erscheinen im Chat unter „Könnte auch mitspielen“; mit „+ Karte“ landen sie als graue Bubble, die an der besprochenen Bubble hängt statt an der Mitte (erster Schritt Richtung Perceived Causal Networks).
+- Bubbles frei verschiebbar (Entscheidung Jack: frei anordnen, Gewicht weiter per Slider); andere weichen aus; „Platz wieder automatisch wählen“ im Pop-up.
+- Startseite schlicht (Wunsch Jack): nur „Was geht dir gerade durch den Kopf?“ und die zwei Einstiege; KI-Hinweis nur kurz in der Fußzeile. Erst einmal für private Nutzung.
+- KI-Anweisungen überarbeitet (20.12.2026): Definition Grund/Bedürfnis, alle Bedürfnisse mit Beschreibung und Unterbedürfnissen, Vorgehen, Qualitätsregeln, Beispiel, kurze verdeckte Analyse vor den Vorschlägen. Vergleich auf 6 Testproblemen: Small mit neuen Anweisungen klar besser als vorher (~2,5 s); Small mit Nachdenken kaum besser (4–9 s); Large am besten, aber 16–65 s (denkt immer nach). Standard bleibt `mistral-small-latest`.
+- Gemessen: Netz ist nicht der Engpass (Mini-Anfrage 0,3 s, Ping 14 ms); Vorschläge dauern ~2–2,5 s, Chat zeigt das erste Wort nach 0,3 s.
+- Später: Spracheingabe (Speech-to-Text).
 - Krisenhinweis: Die KI meldet Anzeichen für eine akute Krise, die App zeigt dann Telefonseelsorge und 112.
 
 ## Einordnung der Vorbilder

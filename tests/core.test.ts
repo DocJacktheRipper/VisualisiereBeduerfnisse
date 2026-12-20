@@ -123,3 +123,34 @@ describe('demo', () => {
     }
   });
 });
+
+describe('verschieben', () => {
+  it('verschobene Bubbles bleiben liegen, andere weichen aus', () => {
+    let session = s.createSession('P', null, EXAMPLES[0]!.suggestions);
+    session = s.setPin(session, 'b2', { x: 0.15, y: 0.2 });
+    session = s.setPin(session, 'b4', { x: 0.8, y: 0.85 });
+    const { center, nodes } = layoutMap(session.bubbles, 1200, 700);
+    expect(nodes.b2!.x).toBeCloseTo(180, 0);
+    expect(nodes.b2!.y).toBeCloseTo(140, 0);
+    expect(nodes.b4!.x).toBeCloseTo(960, 0);
+    const all = [center, ...Object.values(nodes)];
+    all.forEach((a, i) => {
+      for (const b of all.slice(i + 1)) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(a.r + b.r - 1);
+    });
+  });
+
+  it('auf die Mitte oder den Rand gezogen, bleibt sie trotzdem sichtbar und frei', () => {
+    let session = s.createSession('P', null, EXAMPLES[0]!.suggestions.slice(0, 3));
+    session = s.setPin(session, 'b0', { x: 0.5, y: 0.5 });
+    session = s.setPin(session, 'b1', { x: 2, y: -1 });
+    expect(session.bubbles[1]!.pin).toEqual({ x: 1, y: 0 });
+    const { center, nodes } = layoutMap(session.bubbles, 390, 520);
+    const b0 = nodes.b0!;
+    expect(Math.hypot(b0.x - center.x, b0.y - center.y)).toBeGreaterThan(center.r + b0.r - 1);
+    for (const n of Object.values(nodes)) {
+      expect(n.x - n.r).toBeGreaterThanOrEqual(0);
+      expect(n.y + n.r).toBeLessThanOrEqual(520);
+    }
+    expect(s.setPin(session, 'b0', null).bubbles[0]!.pin).toBeUndefined();
+  });
+});

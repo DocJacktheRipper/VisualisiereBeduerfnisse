@@ -26,6 +26,8 @@ export interface Bubble extends Suggestion {
   origin: 'suggested' | 'own';
   /** Bubble, aus deren Gespräch dieser Vorschlag entstand. Fehlt: hängt am Problem. */
   parentId?: string;
+  /** Von Hand verschoben: Platz relativ zur Kartengröße (0–1). Fehlt: automatisch. */
+  pin?: { x: number; y: number };
   /** Gespräch zu dieser Bubble (nur mit KI). */
   chat?: ChatMessage[];
 }

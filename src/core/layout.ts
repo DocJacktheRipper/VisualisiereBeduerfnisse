@@ -40,7 +40,10 @@ export function layoutMap(bubbles: Bubble[], width: number, height: number): Lay
     const parent = b.parentId ? placed.get(b.parentId) : undefined;
     let x: number;
     let y: number;
-    if (parent) {
+    if (b.pin) {
+      x = b.pin.x * width;
+      y = b.pin.y * height;
+    } else if (parent) {
       // Kinder starten außen neben ihrer Eltern-Bubble, abwechselnd links und rechts.
       const k = childCount.get(b.parentId!) ?? 0;
       childCount.set(b.parentId!, k + 1);
@@ -55,7 +58,7 @@ export function layoutMap(bubbles: Bubble[], width: number, height: number): Lay
       x = center.x + Math.cos(angle) * mix(Math.max(near, width / 2 - r - GAP), near, closeness);
       y = center.y + Math.sin(angle) * mix(Math.max(near, height / 2 - r - GAP), near, closeness);
     }
-    const node = { id: b.id, x, y, r };
+    const node = { id: b.id, x, y, r, fixed: Boolean(b.pin) };
     placed.set(b.id, node);
     return node;
   });
@@ -66,7 +69,11 @@ export function layoutMap(bubbles: Bubble[], width: number, height: number): Lay
     for (let i = 0; i < list.length; i++) {
       const a = list[i]!;
       moved = push(center, a, 1) || moved;
-      for (let j = i + 1; j < list.length; j++) moved = push(a, list[j]!, 0.5) || moved;
+      for (let j = i + 1; j < list.length; j++) {
+        const b = list[j]!;
+        // Verschobene Bubbles bleiben liegen, die anderen weichen ihnen aus.
+        moved = (a.fixed && !b.fixed ? push(a, b, 1) : !a.fixed && b.fixed ? push(b, a, 1) : push(a, b, 0.5)) || moved;
+      }
     }
     for (const a of list) {
       a.x = Math.min(width - a.r - 2, Math.max(a.r + 2, a.x));
@@ -82,11 +89,12 @@ export function layoutMap(bubbles: Bubble[], width: number, height: number): Lay
 function push(a: Node, b: Node, share: number): boolean {
   const dx = b.x - a.x;
   const dy = b.y - a.y;
-  const distance = Math.hypot(dx, dy) || 0.01;
+  const distance = Math.hypot(dx, dy);
   const overlap = a.r + b.r + GAP - distance;
   if (overlap <= 0.5) return false;
-  const ux = dx / distance;
-  const uy = dy / distance;
+  // Genau übereinander (z. B. auf die Mitte gezogen): nach unten schieben.
+  const ux = distance > 0.01 ? dx / distance : 0;
+  const uy = distance > 0.01 ? dy / distance : 1;
   b.x += ux * overlap * share;
   b.y += uy * overlap * share;
   if (share < 1) {

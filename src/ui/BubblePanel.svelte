@@ -1,6 +1,6 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { addSuggestions, DEFAULT_WEIGHT, MAX_BUBBLES, removeBubble, setChat, setNote, setWeight, toggleFits, toggleRejected } from '../core/session';
+  import { addSuggestions, DEFAULT_WEIGHT, MAX_BUBBLES, removeBubble, setChat, setNote, setPin, setWeight, toggleFits, toggleRejected } from '../core/session';
   import { TOPICS } from '../core/topics';
   import type { Bubble, ChatMessage, Session, Suggestion } from '../core/types';
   import { ProviderError, type Provider } from '../providers/types';
@@ -195,10 +195,12 @@
           bind:value={draft} {onkeydown}></textarea>
         <button class="btn primary" disabled={!draft.trim() || streaming !== null}>Senden</button>
       </form>
-      <p class="muted small">Antworten kommen von einer KI und können danebenliegen.</p>
     </div>
   {/if}
 
+  {#if bubble.pin}
+    <button class="topic small" onclick={() => change(setPin(session, bubble.id, null))}>Platz wieder automatisch wählen</button>
+  {/if}
   {#if bubble.origin === 'own'}
     <button class="topic small" onclick={remove}>Eigene Bubble löschen</button>
   {/if}

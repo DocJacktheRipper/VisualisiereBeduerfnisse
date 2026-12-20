@@ -15,6 +15,8 @@ interface Body {
   max_tokens?: number;
   response_format?: unknown;
   stream?: boolean;
+  /** Wie viel das Modell vorher nachdenkt. Welche Werte gehen, hängt vom Modell ab. */
+  reasoning_effort?: 'none' | 'low' | 'medium' | 'high';
 }
 
 async function send(config: MistralConfig, body: Body, signal?: AbortSignal): Promise<Response> {
@@ -40,6 +42,7 @@ async function send(config: MistralConfig, body: Body, signal?: AbortSignal): Pr
     404: `Das Modell „${config.model}“ gibt es bei Mistral nicht (oder nicht in dieser Region).`,
     429: 'Zu viele Anfragen oder das Guthaben ist aufgebraucht. Warte kurz oder prüfe dein Mistral-Konto.',
   };
+  if (response.status === 400 && detail.includes('invalid_model')) throw new ProviderError(messages[404]!);
   throw new ProviderError(messages[response.status] ?? `Mistral meldet einen Fehler (${response.status}). ${detail.slice(0, 200)}`);
 }
 

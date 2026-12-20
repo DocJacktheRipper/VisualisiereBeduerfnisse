@@ -81,7 +81,7 @@
 
   <main>
     {#if !session}
-      <Start {begin} {busy} ai={provider.id !== 'demo'} />
+      <Start {begin} {busy} />
       {#if error}<p class="error" role="alert">{error}</p>{/if}
     {:else}
       <div class="problem">
@@ -111,7 +111,8 @@
   </main>
 
   <footer class="muted small">
-    Werkzeug zur Selbstreflexion. Keine Diagnose, kein Ersatz für Beratung oder Therapie.
+    Werkzeug zur Selbstreflexion{provider.id === 'demo' ? '' : ', KI-gestützt und daher nicht fehlerfrei'}. Keine Diagnose, kein
+    Ersatz für Beratung oder Therapie.
   </footer>
 </div>
 

@@ -7,11 +7,28 @@ import { buildChatMessages, buildRelatedMessages, buildSuggestMessages, parseSug
 
 export const MISTRAL_DEFAULT_MODEL = 'mistral-small-latest';
 
+/**
+ * Large denkt immer erst nach (mindestens „low“) und braucht dafür Platz im
+ * Antwortlimit. Small antwortet ohne Nachdenken am schnellsten; im Vergleich
+ * auf sechs Testproblemen brachte Nachdenken dort kaum bessere Vorschläge.
+ */
+function thinking(model: string) {
+  return /large/.test(model) ? { reasoning_effort: 'low' as const, extraTokens: 3500 } : { extraTokens: 0 };
+}
+
 export function createMistralProvider(config: MistralConfig): Provider {
+  const { extraTokens, ...reasoning } = thinking(config.model);
+
   async function structured(messages: ApiMessage[], existing: Bubble[], count: number, signal?: AbortSignal) {
     const text = await complete(
       config,
-      { messages, temperature: 0.6, max_tokens: 900, response_format: { type: 'json_schema', json_schema: SUGGEST_SCHEMA } },
+      {
+        messages,
+        temperature: 0.6,
+        max_tokens: 1200 + extraTokens,
+        response_format: { type: 'json_schema', json_schema: SUGGEST_SCHEMA },
+        ...reasoning,
+      },
       signal,
     );
     try {
@@ -28,7 +45,11 @@ export function createMistralProvider(config: MistralConfig): Provider {
     related: (session, bubble, messages, count, signal) =>
       structured(buildRelatedMessages(session, bubble, messages, count), session.bubbles, count, signal),
     chat(session, bubble, messages, signal) {
-      return stream(config, { messages: buildChatMessages(session, bubble, messages), temperature: 0.7, max_tokens: 500 }, signal);
+      return stream(
+        config,
+        { messages: buildChatMessages(session, bubble, messages), temperature: 0.7, max_tokens: 600 + extraTokens, ...reasoning },
+        signal,
+      );
     },
   };
 }

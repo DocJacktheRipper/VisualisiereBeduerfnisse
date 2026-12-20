@@ -2,7 +2,7 @@
   import { FEELINGS, findFeeling } from '../core/feelings';
   import { EXAMPLES } from '../providers/demo';
 
-  let { begin, busy, ai }: { begin: (problem: string, feelingId: string | null) => void; busy: boolean; ai: boolean } = $props();
+  let { begin, busy }: { begin: (problem: string, feelingId: string | null) => void; busy: boolean } = $props();
 
   let path = $state<'problem' | 'feeling' | null>(null);
   let step = $state<'problem' | 'feeling'>('problem');
@@ -40,20 +40,10 @@
 
 <section>
   {#if !path}
-    <p class="kicker muted">VisBed · Visualisierung von Bedürfnissen</p>
-    <h1>Was steckt dahinter?</h1>
-    <p class="lead">
-      Hinter einem Problem oder einem schwierigen Gefühl stecken oft Gründe und Bedürfnisse, die man nicht sofort sieht.
-      VisBed macht sie sichtbar, damit du dich und deine Situation besser verstehen und einordnen kannst.
-    </p>
-    <ol class="steps">
-      <li><span>1</span>Erzähl von einem Problem oder wähle ein Gefühl.</li>
-      <li><span>2</span>Prüfe die Vermutungen: passt, passt nicht oder wie sehr.</li>
-      <li><span>3</span>Sieh, welche Bedürfnisse für dich gerade am meisten zählen.</li>
-    </ol>
+    <h1>Was geht dir gerade durch den Kopf?</h1>
     <div class="paths">
       <button class="path" onclick={() => choose('problem')}>
-        <span aria-hidden="true">💬</span><strong>Ich habe ein Problem</strong>
+        <span aria-hidden="true">💬</span><strong>Mich beschäftigt etwas</strong>
         <small class="muted">Erzähl kurz, worum es geht</small>
       </button>
       <button class="path" onclick={() => choose('feeling')}>
@@ -61,10 +51,6 @@
         <small class="muted">Starte mit einem Gefühl</small>
       </button>
     </div>
-    <p class="note muted small">
-      {ai ? 'Die Vorschläge kommen von einer KI und können danebenliegen.' : 'Demo: Die Vorschläge sind vorbereitet, ohne KI.'}
-      Du entscheidest, was zutrifft. Kein Ersatz für Beratung oder Therapie.
-    </p>
   {:else}
     <div class="chat">
       {#if path === 'feeling' && step === 'problem' && feeling}
@@ -112,12 +98,7 @@
 <style>
   section { width: 100%; max-width: 46rem; margin: auto; padding: 1rem; }
   h1 { text-align: center; font-size: clamp(1.8rem, 6vw, 2.8rem); line-height: 1.15; }
-  .kicker { text-align: center; font-size: 0.9rem; letter-spacing: 0.02em; margin-bottom: 0.4rem; }
-  .lead { text-align: center; margin: 0.9rem auto 1.5rem; max-width: 36rem; }
-  .steps { list-style: none; padding: 0; margin: 0 auto 2rem; display: grid; gap: 0.5rem; max-width: 30rem; }
-  .steps li { display: flex; gap: 0.7rem; align-items: center; }
-  .steps span { flex: none; width: 1.8rem; height: 1.8rem; border-radius: 50%; display: grid; place-items: center; background: var(--need); color: var(--on-color); font-weight: 700; font-size: 0.9rem; }
-  .note { text-align: center; margin-top: 1.5rem; }
+  h1 { margin-bottom: 2rem; }
   .paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; }
   .path { display: grid; gap: 0.25rem; justify-items: center; padding: 2rem 1rem; border: 1px solid var(--line); border-radius: 24px; background: var(--card); transition: transform 0.15s; }
   .path:hover { transform: translateY(-3px); border-color: var(--muted); }

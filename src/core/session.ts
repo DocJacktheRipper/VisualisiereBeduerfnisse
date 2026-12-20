@@ -37,6 +37,18 @@ export function addSuggestions(session: Session, suggestions: Suggestion[], pare
   return { ...session, bubbles: [...session.bubbles, ...added] };
 }
 
+/** Merkt sich, wo die Bubble hingezogen wurde; null gibt den Platz wieder frei. */
+export function setPin(session: Session, id: string, pin: { x: number; y: number } | null): Session {
+  return {
+    ...session,
+    bubbles: session.bubbles.map((b) => {
+      if (b.id !== id) return b;
+      const { pin: _, ...rest } = b;
+      return pin ? { ...rest, pin: { x: Math.min(1, Math.max(0, pin.x)), y: Math.min(1, Math.max(0, pin.y)) } } : rest;
+    }),
+  };
+}
+
 export function setChat(session: Session, id: string, chat: ChatMessage[]): Session {
   return update(session, id, () => ({ chat }));
 }

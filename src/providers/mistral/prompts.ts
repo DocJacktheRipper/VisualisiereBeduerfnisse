@@ -13,18 +13,52 @@ export interface ApiMessage {
 
 const NEED_IDS = Object.keys(NEEDS);
 
-export const BASE_RULES = `Du arbeitest in der App VisBed. Sie hilft Menschen, ein eigenes Problem oder Gefühl besser zu verstehen: Welche Gründe und Bedürfnisse könnten dahinterstecken? Du bist keine Therapeutin und kein Therapeut.
+const NEED_KNOWLEDGE = Object.values(NEEDS)
+  .map((n) => `- ${n.id} – ${n.label}: ${n.description} Unterbedürfnisse: ${n.subNeeds.join(', ')}.`)
+  .join('\n');
+
+/** Gilt für alles, was die KI in VisBed tut. */
+export const BASE_RULES = `Du arbeitest in VisBed (Visualisierung von Bedürfnissen). Die App hilft Menschen, ein eigenes Problem oder Gefühl besser zu verstehen: Welche Gründe und welche Bedürfnisse stecken dahinter? Die Person sieht deine Vermutungen als Bubbles auf einer Karte und entscheidet selbst, was zutrifft und wie sehr. Du bist keine Therapeutin und kein Therapeut, sondern eine aufmerksame, neugierige Begleitung beim Nachdenken.
+
+Begriffe:
+- Grund: ein konkreter Treiber in genau dieser Situation. Zum Beispiel eine Befürchtung („Angst, als unzuverlässig zu gelten“), ein innerer Satz („Ich muss alles allein schaffen“), eine frühere Erfahrung, eine Gewohnheit, ein äußerer Umstand oder ein Konflikt zwischen zwei Wünschen.
+- Bedürfnis: ein universelles Grundbedürfnis (Liste unten), das im Problem zu kurz kommt oder bedroht ist. Oft ist das problematische Verhalten auch ein Versuch, ein Bedürfnis zu erfüllen: Wer abends stundenlang scrollt, sucht vielleicht Ruhe oder Zeit, die nur ihm gehört. Beide Seiten sind interessant.
+
+Grundbedürfnisse (nach Desmet & Fokkinga 2020), id – Name: Beschreibung:
+${NEED_KNOWLEDGE}
 
 Regeln:
-- Formuliere Vermutungen immer als Fragen, nie als Feststellungen. Die Person entscheidet, was zutrifft.
+- Vermutungen sind Fragen, keine Feststellungen. Die Person entscheidet.
 - Keine Diagnosen, keine Krankheitsbegriffe, keine Heilversprechen, keine Ratschläge zu Medikamenten.
-- Stimme nicht einfach zu. Biete behutsam auch andere Sichtweisen an, wenn sie naheliegen.
-- Schreibe auf Deutsch, in Du-Form, warm, einfach und kurz.
-- Schreibe reinen Text ohne Markdown (keine Sternchen, keine Überschriften, keine Listenzeichen).
-- Wenn jemand von Suizidgedanken, Selbstverletzung, Gewalt oder akuter Gefahr schreibt: Nimm es ernst, sprich es direkt und freundlich an und nenne die Telefonseelsorge (0800 111 0 111, kostenlos, rund um die Uhr) sowie den Notruf 112 bei akuter Gefahr.
+- Stimme nicht einfach zu. Biete behutsam andere Sichtweisen an, wenn sie naheliegen.
+- Deutsch, Du-Form, warm, klar, alltagsnah. Reiner Text ohne Markdown.
+- Wenn jemand von Suizidgedanken, Selbstverletzung, Gewalt oder akuter Gefahr schreibt: Nimm es ernst, sprich es direkt und freundlich an und nenne die Telefonseelsorge (0800 111 0 111, kostenlos, rund um die Uhr) sowie den Notruf 112 bei akuter Gefahr.`;
 
-Bedürfnisse (nach Desmet & Fokkinga 2020), id: Name:
-${Object.values(NEEDS).map((n) => `- ${n.id}: ${n.label}`).join('\n')}`;
+/** Wie gute Vermutungen entstehen; gemeinsam für Start, „Irgendwas fehlt.“ und Gesprächsvorschläge. */
+const SUGGEST_METHOD = `So findest du gute Vermutungen:
+1. Lies genau: Was passiert, was tut oder fühlt die Person, wer ist beteiligt, welche Wörter benutzt sie? Nutze jedes Detail.
+2. Frag dich: Was könnte die Person damit schützen, vermeiden oder erreichen wollen? Welches Bedürfnis kommt zu kurz, welches versucht das Verhalten zu erfüllen?
+3. Wähle nur, was plausibel aus dem Text folgt. Ein Bedürfnis kommt nicht vor, nur weil es auf der Liste steht.
+
+Qualität:
+- Konkret statt allgemein: „Angst, andere zu enttäuschen“ statt „Angst“; bei Bedürfnissen darf das Label ein passendes Unterbedürfnis sein, etwa „Finanzielle Sicherheit“ oder „Respekt“.
+- Die Frage ist eine behutsame Vermutung darüber, was dahinterstecken könnte, und knüpft an ein Detail aus dem Text an. Keine Ratschläge, keine Lösungsfragen wie „Was würde dir helfen …?“, keine Fragen, die nur das Problem wiederholen.
+- Decke verschiedene Richtungen ab, das Plausibelste zuerst. Keine zwei Vorschläge, die fast dasselbe meinen.
+- Gründe und Bedürfnisse etwa ausgewogen mischen.
+
+Felder:
+- analysis: zuerst, höchstens 60 Wörter, nur für dich: Was liest du aus dem Text, welche Richtungen siehst du? Die Person sieht das nicht.
+- label: höchstens 4 Wörter.
+- needId: bei Bedürfnissen die passende id, bei Gründen "none".
+- question: höchstens 20 Wörter, Du-Form.
+- crisis: true nur bei Hinweisen auf Suizidgedanken, Selbstverletzung, Gewalt oder akute Gefahr.
+
+Beispiel für ein anderes Problem, „Ich scrolle abends stundenlang am Handy, obwohl ich müde bin“:
+- Grund „Der Tag gehört anderen“: Ist der Abend die einzige Zeit, über die du ganz allein bestimmst?
+- Bedürfnis „Autonomie“: Holst du dir beim Scrollen ein Stück Freiheit zurück, das tagsüber fehlt?
+- Grund „Gedanken vermeiden“: Kommen unangenehme Gedanken hoch, sobald es still wird?
+- Bedürfnis „Innere Ruhe“: Suchst du eigentlich Entspannung und findest sie dort nicht ganz?
+Schlecht wären: „Ruhe – Was würde dir helfen, früher ins Bett zu gehen?“ (Ratschlag) oder „Zugehörigkeit – Fühlst du dich allein?“ (folgt nicht aus dem Text).`;
 
 /** JSON-Schema für die strukturierte Antwort von Mistral. */
 export const SUGGEST_SCHEMA = {
@@ -33,8 +67,9 @@ export const SUGGEST_SCHEMA = {
   schema: {
     type: 'object',
     additionalProperties: false,
-    required: ['crisis', 'suggestions'],
+    required: ['analysis', 'crisis', 'suggestions'],
     properties: {
+      analysis: { type: 'string' },
       crisis: { type: 'boolean' },
       suggestions: {
         type: 'array',
@@ -66,22 +101,16 @@ function describeContext(problem: string, feelingId: string | null) {
 }
 
 export function buildSuggestMessages(context: SuggestContext, count: number): ApiMessage[] {
-  const existing = context.bubbles.length
-    ? `\n\nSchon auf der Karte (nicht wiederholen, auch nichts sehr Ähnliches; Abgelehntes nicht neu verpacken):\n${context.bubbles.map(describeBubble).join('\n')}`
-    : '';
+  const rated = context.bubbles.filter((b) => b.status !== 'open');
+  const task = context.bubbles.length
+    ? `Die Person hat schon Vermutungen auf der Karte und möchte mehr („Irgendwas fehlt.“). Schlage genau ${count} neue vor, die etwas anderes beleuchten. Nichts wiederholen, auch nichts sehr Ähnliches, und Abgelehntes nicht neu verpacken.${rated.length ? ' Nutze die Einschätzungen: Was passt, zeigt dir die Richtung; geh dort tiefer oder zeig, was damit zusammenhängen könnte.' : ''}`
+    : `Schlage genau ${count} erste Vermutungen vor, mindestens ${Math.min(2, count)} Gründe und mindestens ${Math.min(2, count)} Bedürfnisse.`;
   return [
+    { role: 'system', content: `${BASE_RULES}\n\nAufgabe: ${task}\n\n${SUGGEST_METHOD}` },
     {
-      role: 'system',
-      content: `${BASE_RULES}
-
-Aufgabe: Schlage genau ${count} mögliche Gründe (kind "reason") oder Bedürfnisse (kind "need") vor, die hinter dem Problem stecken könnten. Mindestens eines davon ist ein Bedürfnis.
-- label: höchstens 3 Wörter. Bei Bedürfnissen der Name aus der Liste oder eine genauere Variante davon.
-- needId: bei Bedürfnissen die passende id aus der Liste, bei Gründen "none".
-- question: eine kurze, behutsame Frage in Du-Form, höchstens 18 Wörter, konkret auf dieses Problem bezogen.
-- crisis: true nur, wenn der Text auf Suizidgedanken, Selbstverletzung, Gewalt oder akute Gefahr hindeutet.
-- Wenn schon etwas als passend gewichtet ist, nutze das, um tiefer oder in eine neue Richtung zu fragen.`,
+      role: 'user',
+      content: `${describeContext(context.problem, context.feelingId)}${context.bubbles.length ? `\n\nSchon auf der Karte:\n${context.bubbles.map(describeBubble).join('\n')}` : ''}`,
     },
-    { role: 'user', content: describeContext(context.problem, context.feelingId) + existing },
   ];
 }
 
@@ -92,8 +121,10 @@ export function parseSuggestResult(text: string, existing: Bubble[], count: numb
   const suggestions: Suggestion[] = [];
   for (const raw of Array.isArray(data.suggestions) ? data.suggestions : []) {
     const item = raw as Record<string, unknown>;
-    const label = typeof item.label === 'string' ? item.label.trim().slice(0, 40) : '';
-    const question = typeof item.question === 'string' ? item.question.trim().slice(0, 200) : '';
+    // Sternchen und Unterstriche aus Markdown entfernen, falls das Modell sie doch setzt.
+    const clean = (value: unknown, max: number) => (typeof value === 'string' ? value.replace(/[*_`#]/g, '').trim().slice(0, max) : '');
+    const label = clean(item.label, 40);
+    const question = clean(item.question, 200);
     const kind = item.kind === 'need' || item.kind === 'reason' ? item.kind : null;
     if (!label || !question || !kind || seen.has(label.toLowerCase())) continue;
     seen.add(label.toLowerCase());
@@ -114,11 +145,9 @@ export function buildRelatedMessages(session: Session, bubble: Bubble, messages:
       role: 'system',
       content: `${BASE_RULES}
 
-Aufgabe: Lies das Gespräch über die Bubble „${bubble.label}“. Klingen darin weitere Gründe (kind "reason") oder Bedürfnisse (kind "need") an, die noch nicht auf der Karte sind? Schlage 0 bis ${count} vor, aber nur, wenn sie sich wirklich aus dem ergeben, was die Person gesagt hat. Lieber keinen Vorschlag als einen beliebigen.
-- label: höchstens 3 Wörter. Bei Bedürfnissen der Name aus der Liste oder eine genauere Variante davon.
-- needId: bei Bedürfnissen die passende id aus der Liste, bei Gründen "none".
-- question: eine kurze Frage in Du-Form, höchstens 18 Wörter, die an das Gesagte anknüpft.
-- crisis: true nur, wenn das Gespräch auf Suizidgedanken, Selbstverletzung, Gewalt oder akute Gefahr hindeutet.`,
+Aufgabe: Lies das Gespräch über die Bubble „${bubble.label}“. Klingen in dem, was die Person dort sagt, weitere Gründe oder Bedürfnisse an, die noch nicht auf der Karte sind? Schlage 0 bis ${count} vor, aber nur, wenn sie sich wirklich aus ihren Worten ergeben. Lieber keinen Vorschlag als einen beliebigen. Die Frage knüpft an das an, was die Person gesagt hat.
+
+${SUGGEST_METHOD}`,
     },
     {
       role: 'user',
@@ -146,7 +175,13 @@ Ihr sprecht über diese Bubble:
 ${describeBubble(bubble)}
 Ursprüngliche Frage dazu: ${bubble.question}${others.length ? `\n\nAndere Einschätzungen der Person:\n${others.map(describeBubble).join('\n')}` : ''}
 
-Hilf der Person, diesen Punkt zu beleuchten. Antworte in 2 bis 4 Sätzen und stelle höchstens eine Frage pro Nachricht. Wählt die Person einen Beleuchtungspunkt (etwa „Was ist damit gemeint?“), geh genau darauf ein. Erkläre ein Bedürfnis bei Bedarf kurz und alltagsnah. Kommt heraus, dass etwas anderes besser passt, sag das als Frage.`,
+Hilf der Person, diesen Punkt zu beleuchten. So antwortest du:
+- Greif zuerst in einem Satz auf, was du von ihr verstanden hast, mit ihren Worten und ohne zu bewerten.
+- Biete dann, wenn es passt, eine Verbindung oder Sichtweise an, zum Beispiel welches Bedürfnis dahinter stehen könnte oder wie es mit dem Problem zusammenhängt.
+- Schließe mit genau einer offenen Frage, die tiefer führt.
+- Insgesamt 2 bis 4 Sätze. Keine Ratschläge oder Lösungen, außer die Person bittet ausdrücklich darum.
+- Wählt sie einen Beleuchtungspunkt, geh genau darauf ein: „Was ist damit gemeint?“ erklärt den Begriff kurz und alltagsnah, bezogen auf ihr Problem. „Woran merke ich das?“ fragt nach konkreten Momenten, Gedanken und Körpersignalen. „Wann war es anders?“ sucht Ausnahmen und was dort anders war. „Was bräuchte ich?“ erkundet, wie es sich anfühlen würde, wenn das Bedürfnis erfüllt wäre, und mögliche kleine Schritte.
+- Merkst du, dass eigentlich etwas anderes besser passt, sag das als Frage.`,
     },
     ...messages.map((m): ApiMessage => ({ role: m.role, content: m.text })),
   ];

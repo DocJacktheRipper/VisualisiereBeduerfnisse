@@ -2,7 +2,7 @@
   import { cubicOut } from 'svelte/easing';
   import { prefersReducedMotion, Tween } from 'svelte/motion';
   import { layoutMap, type Layout, type Node } from '../core/layout';
-  import { addOwnBubble, MAX_BUBBLES } from '../core/session';
+  import { addOwnBubble, MAX_BUBBLES, setPin } from '../core/session';
   import type { BubbleKind, Session } from '../core/types';
   import type { Provider } from '../providers/types';
   import BubblePanel from './BubblePanel.svelte';
@@ -28,6 +28,57 @@
   }
 
   const PANEL_WIDTH = 330;
+  /** Ab so vielen Pixeln Bewegung ist es ein Verschieben und kein Antippen. */
+  const DRAG_THRESHOLD = 6;
+
+  let mapEl = $state<HTMLElement>();
+  let drag = $state<{ id: string; dx: number; dy: number; startX: number; startY: number; x: number; y: number; moved: boolean } | null>(null);
+  let suppressClick = false;
+
+  function startDrag(event: PointerEvent, id: string) {
+    const node = shown.current.nodes[id];
+    if (event.button !== 0 || !node || !mapEl) return;
+    const rect = mapEl.getBoundingClientRect();
+    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    drag = {
+      id,
+      dx: event.clientX - rect.left - node.x,
+      dy: event.clientY - rect.top - node.y,
+      startX: event.clientX,
+      startY: event.clientY,
+      x: node.x,
+      y: node.y,
+      moved: false,
+    };
+  }
+
+  function moveDrag(event: PointerEvent) {
+    if (!drag || !mapEl) return;
+    if (!drag.moved && Math.hypot(event.clientX - drag.startX, event.clientY - drag.startY) < DRAG_THRESHOLD) return;
+    if (!drag.moved) selected = null;
+    const rect = mapEl.getBoundingClientRect();
+    drag.moved = true;
+    drag.x = Math.min(width, Math.max(0, event.clientX - rect.left - drag.dx));
+    drag.y = Math.min(height, Math.max(0, event.clientY - rect.top - drag.dy));
+  }
+
+  function endDrag() {
+    if (!drag) return;
+    const { id, x, y, moved } = drag;
+    drag = null;
+    if (!moved) return;
+    suppressClick = true;
+    // Die Animation startet an der losgelassenen Stelle, nicht am alten Platz.
+    const node = shown.current.nodes[id];
+    if (node) shown.set({ ...shown.current, nodes: { ...shown.current.nodes, [id]: { ...node, x, y } } }, { duration: 0 });
+    change(setPin(session, id, { x: x / width, y: y / height }));
+  }
+
+  /** Aktuelle Anzeigeposition, beim Ziehen direkt unter dem Finger. */
+  function at(id: string): Node | undefined {
+    const node = shown.current.nodes[id];
+    return node && drag?.moved && drag.id === id ? { ...node, x: drag.x, y: drag.y } : node;
+  }
 
   let width = $state(0);
   let height = $state(0);
@@ -83,6 +134,10 @@
   });
 
   function select(id: string) {
+    if (suppressClick) {
+      suppressClick = false;
+      return;
+    }
     const node = target?.nodes[id];
     selected = node && selected?.id !== id ? { id, ...node } : null;
   }
@@ -116,14 +171,15 @@
   <span><i class="need"></i>Bedürfnis</span>
   <span><i class="reason"></i>Grund</span>
   <span><i class="open"></i>Vermutung, tippe sie an</span>
+  <span>Bubbles lassen sich verschieben</span>
 </div>
 
-<div class="map" bind:clientWidth={width} bind:clientHeight={height}>
+<div class="map" bind:this={mapEl} bind:clientWidth={width} bind:clientHeight={height}>
   {#if width}
     <svg {width} {height} aria-hidden="true">
       {#each session.bubbles as b (b.id)}
-        {const node = $derived(shown.current.nodes[b.id])}
-        {const from = $derived((b.parentId && shown.current.nodes[b.parentId]) || shown.current.center)}
+        {const node = $derived(at(b.id))}
+        {const from = $derived((b.parentId && at(b.parentId)) || shown.current.center)}
         {#if node}
           <line x1={from.x} y1={from.y} x2={node.x} y2={node.y}
             class="{b.status} {b.kind}" stroke-width={b.status === 'fits' ? 1.5 + (b.weight ?? 0) / 16 : 1.5} />
@@ -138,15 +194,16 @@
     </div>
 
     {#each session.bubbles as b (b.id)}
-      {const node = $derived(shown.current.nodes[b.id])}
+      {const node = $derived(at(b.id))}
       {#if node}
-        <button id="bubble-{b.id}" class={["bubble", b.status, b.kind, { selected: selected?.id === b.id }]}
+        <button id="bubble-{b.id}" class={["bubble", b.status, b.kind, { selected: selected?.id === b.id, dragging: drag?.moved && drag.id === b.id }]}
           style:width="{node.r * 2}px" style:height="{node.r * 2}px"
           style:transform="translate({node.x - node.r}px, {node.y - node.r}px)"
           style:font-size="{fontSize(b.label, node.r)}px"
           aria-expanded={selected?.id === b.id}
           aria-label="{b.label}, {b.kind === 'need' ? 'Bedürfnis' : 'Grund'}, {stateText[b.status]}{b.weight === null ? '' : `, ${b.weight} Prozent`}"
-          onclick={() => select(b.id)}>
+          onpointerdown={(e) => startDrag(e, b.id)} onpointermove={moveDrag} onpointerup={endDrag}
+          onpointercancel={() => (drag = null)} onclick={() => select(b.id)}>
           <span>{b.label}</span>
           {#if b.status === 'fits'}<span class="value">{b.weight} %</span>{/if}
         </button>
@@ -209,7 +266,7 @@
   .center, .bubble { position: absolute; top: 0; left: 0; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; line-height: 1.2; }
   .center { background: var(--center); color: var(--on-center); padding: 0.8em; font-weight: 600; }
   .center span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; line-clamp: 5; overflow: hidden; overflow-wrap: anywhere; hyphens: auto; }
-  .bubble { padding: 2px; overflow: hidden; transition: background-color 0.3s, color 0.3s, opacity 0.3s, box-shadow 0.2s; }
+  .bubble { padding: 2px; overflow: hidden; touch-action: none; cursor: grab; user-select: none; transition: background-color 0.3s, color 0.3s, opacity 0.3s, box-shadow 0.2s; }
   .bubble span { max-width: 100%; hyphens: auto; overflow-wrap: break-word; }
   .bubble.open { background: var(--open); border: 1.5px dashed var(--open-line); }
   .bubble.rejected { background: var(--surface); border: 1.5px solid var(--line); color: var(--muted); text-decoration: line-through; }
@@ -218,6 +275,7 @@
   .bubble.fits.reason { background: var(--reason); }
   .bubble:hover, .bubble.selected { box-shadow: 0 0 0 3px var(--surface), 0 0 0 6px var(--ink); }
   .value { font-size: 0.85em; font-weight: 500; }
+  .bubble.dragging { cursor: grabbing; z-index: 1; box-shadow: var(--shadow); transition: none; }
 
   .panel { position: absolute; z-index: 2; max-height: calc(100% - 16px); overflow: auto; background: var(--card); border: 1px solid var(--line); border-radius: 20px; box-shadow: var(--shadow); }
   .panel.sheet { position: fixed; left: 0; right: 0; bottom: 0; max-height: 62dvh; overflow: auto; border-radius: 20px 20px 0 0; }
