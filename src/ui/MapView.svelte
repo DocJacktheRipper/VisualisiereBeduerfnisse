@@ -32,6 +32,14 @@
   let width = $state(0);
   let height = $state(0);
   let panelHeight = $state(0);
+  let panel = $state<HTMLElement>();
+
+  /** Klick neben das Pop-up schließt es. Klicks auf Bubbles wählen weiter direkt um. */
+  function closeOnOutside(event: PointerEvent) {
+    const target = event.target as Element | null;
+    if (!selected || !target || panel?.contains(target) || target.closest('.bubble')) return;
+    selected = null;
+  }
   let selected = $state<{ id: string; x: number; y: number; r: number } | null>(null);
   let adding = $state(false);
   let newLabel = $state('');
@@ -102,7 +110,7 @@
   const stateText = { open: 'Vermutung', fits: 'passt', rejected: 'passt eher nicht' };
 </script>
 
-<svelte:window onkeydown={(e) => e.key === 'Escape' && selected && close()} />
+<svelte:window onkeydown={(e) => e.key === 'Escape' && selected && close()} onpointerdown={closeOnOutside} />
 
 <div class="legend small muted">
   <span><i class="need"></i>Bedürfnis</span>
@@ -147,7 +155,7 @@
   {/if}
 
   {#if selected && selectedBubble}
-    <div class={["panel", { sheet: narrow }]} bind:clientHeight={panelHeight}
+    <div class={["panel", { sheet: narrow }]} bind:this={panel} bind:clientHeight={panelHeight}
       style:width={narrow ? null : `${PANEL_WIDTH}px`}
       style:left={panelPosition && `${panelPosition.x}px`} style:top={panelPosition && `${panelPosition.y}px`}>
       {#key selected.id}
