@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { addSuggestions, confirmFits, DEFAULT_WEIGHT, MAX_BUBBLES, reject, removeBubble, setChat, setNote, setPin, setWeight } from '../core/session';
+  import { addSuggestions, confirmFits, MAX_BUBBLES, reject, removeBubble, setChat, setNote, setPin, setWeight } from '../core/session';
   import { TOPICS } from '../core/topics';
   import type { Bubble, Session } from '../core/types';
   import type { Provider } from '../providers/types';
@@ -42,7 +42,7 @@
 
   <label class="slider">
     <span><span>Wie stark spielt das mit?</span><output>{bubble.weight === null ? '–' : `${bubble.weight} %`}</output></span>
-    <input type="range" min="0" max="100" step="5" value={bubble.weight ?? DEFAULT_WEIGHT} class={{ unset: bubble.weight === null }}
+    <input type="range" min="0" max="100" step="5" value={bubble.weight ?? 0} class={{ unset: bubble.weight === null }}
       style:accent-color="var(--{bubble.kind})"
       oninput={(e) => change(setWeight(session, bubble.id, e.currentTarget.valueAsNumber))} />
   </label>
