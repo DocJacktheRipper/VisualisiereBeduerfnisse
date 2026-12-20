@@ -1,17 +1,48 @@
 <script lang="ts">
   import { untrack } from 'svelte';
-  import { DEFAULT_WEIGHT, removeBubble, setChat, setNote, setWeight, toggleFits, toggleRejected } from '../core/session';
+  import { addSuggestions, DEFAULT_WEIGHT, MAX_BUBBLES, removeBubble, setChat, setNote, setWeight, toggleFits, toggleRejected } from '../core/session';
   import { TOPICS } from '../core/topics';
-  import type { Bubble, ChatMessage, Session } from '../core/types';
+  import type { Bubble, ChatMessage, Session, Suggestion } from '../core/types';
   import { ProviderError, type Provider } from '../providers/types';
 
-  let { session, bubble, provider, change, close }: {
+  let { session, bubble, provider, change, close, onCrisis }: {
     session: Session;
     bubble: Bubble;
     provider: Provider;
     change: (s: Session) => void;
     close: () => void;
+    onCrisis: () => void;
   } = $props();
+
+  /** Vorschläge aus dem Gespräch; erscheinen erst nach Tippen auf der Karte. */
+  let related = $state<Suggestion[]>([]);
+  let relatedLoading = $state(false);
+  let relatedController: AbortController | null = null;
+  const full = $derived(session.bubbles.length >= MAX_BUBBLES);
+
+  async function findRelated(history: ChatMessage[]) {
+    if (!provider.related || full) return;
+    relatedController?.abort();
+    relatedController = new AbortController();
+    relatedLoading = true;
+    try {
+      const result = await provider.related(session, bubble, history, 2, relatedController.signal);
+      if (result.crisis) onCrisis();
+      const known = new Set([...session.bubbles.map((b) => b.label.toLowerCase())]);
+      related = [...related.filter((r) => !result.suggestions.some((s) => s.label === r.label)), ...result.suggestions]
+        .filter((s) => !known.has(s.label.toLowerCase()))
+        .slice(-4);
+    } catch {
+      // Zusatzvorschläge sind optional; ein Fehler hier stört das Gespräch nicht.
+    } finally {
+      relatedLoading = false;
+    }
+  }
+
+  function addRelated(suggestion: Suggestion) {
+    change(addSuggestions(session, [suggestion], bubble.id));
+    related = related.filter((r) => r !== suggestion);
+  }
 
   let topicId = $state<string | null>(null);
   // Das Pop-up wird je Bubble neu erzeugt, der Startwert genügt.
@@ -28,8 +59,11 @@
   const messages = $derived(bubble.chat ?? []);
 
   $effect(() => heading.focus({ preventScroll: true }));
-  // Laufende Antwort abbrechen, wenn das Pop-up schließt.
-  $effect(() => () => controller?.abort());
+  // Laufende Anfragen abbrechen, wenn das Pop-up schließt.
+  $effect(() => () => {
+    controller?.abort();
+    relatedController?.abort();
+  });
   let form = $state<HTMLElement>();
   $effect(() => {
     void messages.length;
@@ -52,8 +86,11 @@
     try {
       for await (const piece of provider.chat(session, bubble, history, controller.signal)) streaming += piece;
       const answer = streaming.trim();
-      if (answer) change(setChat(session, bubble.id, [...history, { role: 'assistant', text: answer }]));
-      else chatError = 'Keine Antwort erhalten. Versuch es bitte noch einmal.';
+      if (answer) {
+        const full = [...history, { role: 'assistant' as const, text: answer }];
+        change(setChat(session, bubble.id, full));
+        findRelated(full);
+      } else chatError = 'Keine Antwort erhalten. Versuch es bitte noch einmal.';
     } catch (e) {
       if (!controller.signal.aborted) chatError = e instanceof ProviderError ? e.message : 'Die Antwort ist abgebrochen.';
     } finally {
@@ -138,6 +175,21 @@
         {#if streaming !== null}<p class="assistant">{streaming || '…'}</p>{/if}
       </div>
       {#if chatError}<p class="error small" role="alert">{chatError}</p>{/if}
+      {#if related.length || relatedLoading}
+        <div class="related" aria-live="polite">
+          <p class="small muted">{relatedLoading && !related.length ? 'Schaue, ob noch etwas mitschwingt …' : 'Könnte auch mitspielen:'}</p>
+          {#each related as s (s.label)}
+            <div class="suggestion">
+              <div>
+                <strong class={s.kind}>{s.label}</strong>
+                <span class="small muted">{s.kind === 'need' ? 'Bedürfnis' : 'Grund'} · {s.question}</span>
+              </div>
+              <button class="btn add" disabled={full} onclick={() => addRelated(s)} aria-label="{s.label} auf die Karte">+ Karte</button>
+            </div>
+          {/each}
+          {#if full}<p class="small muted">Die Karte ist voll.</p>{/if}
+        </div>
+      {/if}
       <form bind:this={form} onsubmit={(e) => { e.preventDefault(); send(draft); }}>
         <textarea class="field" rows="2" maxlength="1000" aria-label="Nachricht" placeholder="Deine Nachricht"
           bind:value={draft} {onkeydown}></textarea>
@@ -175,4 +227,10 @@
   .log .assistant { justify-self: start; background: var(--surface); border: 1px solid var(--line); border-bottom-left-radius: 4px; }
   .chat form { display: grid; gap: 0.4rem; justify-items: end; }
   .error { color: var(--reason); font-weight: 600; }
+  .related { display: grid; gap: 0.4rem; padding: 0.6rem; border: 1px dashed var(--open-line); border-radius: 14px; }
+  .suggestion { display: flex; gap: 0.5rem; align-items: center; justify-content: space-between; }
+  .suggestion > div { display: grid; }
+  .suggestion strong.need { color: var(--need); }
+  .suggestion strong.reason { color: var(--reason); }
+  .add { flex: none; min-height: 36px; padding: 0.3rem 0.7rem; }
 </style>

@@ -21,6 +21,8 @@ export interface Provider {
   id: string;
   name: string;
   suggest(context: SuggestContext, count: number, signal?: AbortSignal): Promise<SuggestResult>;
+  /** Vorschläge, die im Gespräch zu einer Bubble anklingen (0 bis count). */
+  related?(session: Session, bubble: Bubble, messages: ChatMessage[], count: number, signal?: AbortSignal): Promise<SuggestResult>;
   /** Fehlt, wenn der Anbieter nicht chatten kann. Liefert die Antwort Stück für Stück. */
   chat?(session: Session, bubble: Bubble, messages: ChatMessage[], signal?: AbortSignal): AsyncIterable<string>;
 }

@@ -20,6 +20,7 @@ Regeln:
 - Keine Diagnosen, keine Krankheitsbegriffe, keine Heilversprechen, keine Ratschläge zu Medikamenten.
 - Stimme nicht einfach zu. Biete behutsam auch andere Sichtweisen an, wenn sie naheliegen.
 - Schreibe auf Deutsch, in Du-Form, warm, einfach und kurz.
+- Schreibe reinen Text ohne Markdown (keine Sternchen, keine Überschriften, keine Listenzeichen).
 - Wenn jemand von Suizidgedanken, Selbstverletzung, Gewalt oder akuter Gefahr schreibt: Nimm es ernst, sprich es direkt und freundlich an und nenne die Telefonseelsorge (0800 111 0 111, kostenlos, rund um die Uhr) sowie den Notruf 112 bei akuter Gefahr.
 
 Bedürfnisse (nach Desmet & Fokkinga 2020), id: Name:
@@ -100,6 +101,36 @@ export function parseSuggestResult(text: string, existing: Bubble[], count: numb
     suggestions.push({ kind, label, question, ...(kind === 'need' && needId ? { needId } : {}) });
   }
   return { suggestions: suggestions.slice(0, count), crisis: data.crisis === true };
+}
+
+function describeChat(messages: ChatMessage[]) {
+  return messages.map((m) => `${m.role === 'user' ? 'Person' : 'VisBed'}: ${m.text}`).join('\n');
+}
+
+/** Was klingt im Gespräch zu einer Bubble an, das noch nicht auf der Karte ist? */
+export function buildRelatedMessages(session: Session, bubble: Bubble, messages: ChatMessage[], count: number): ApiMessage[] {
+  return [
+    {
+      role: 'system',
+      content: `${BASE_RULES}
+
+Aufgabe: Lies das Gespräch über die Bubble „${bubble.label}“. Klingen darin weitere Gründe (kind "reason") oder Bedürfnisse (kind "need") an, die noch nicht auf der Karte sind? Schlage 0 bis ${count} vor, aber nur, wenn sie sich wirklich aus dem ergeben, was die Person gesagt hat. Lieber keinen Vorschlag als einen beliebigen.
+- label: höchstens 3 Wörter. Bei Bedürfnissen der Name aus der Liste oder eine genauere Variante davon.
+- needId: bei Bedürfnissen die passende id aus der Liste, bei Gründen "none".
+- question: eine kurze Frage in Du-Form, höchstens 18 Wörter, die an das Gesagte anknüpft.
+- crisis: true nur, wenn das Gespräch auf Suizidgedanken, Selbstverletzung, Gewalt oder akute Gefahr hindeutet.`,
+    },
+    {
+      role: 'user',
+      content: `${describeContext(session.problem, session.feelingId)}
+
+Schon auf der Karte (nicht wiederholen, auch nichts sehr Ähnliches):
+${session.bubbles.map(describeBubble).join('\n')}
+
+Gespräch über „${bubble.label}“:
+${describeChat(messages)}`,
+    },
+  ];
 }
 
 export function buildChatMessages(session: Session, bubble: Bubble, messages: ChatMessage[]): ApiMessage[] {

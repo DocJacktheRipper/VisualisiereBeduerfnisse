@@ -27,11 +27,12 @@ export function createSession(
 const nextId = (session: Session) =>
   Math.max(-1, ...session.bubbles.map((b) => Number(b.id.slice(1)))) + 1;
 
-/** Ergänzt Vorschläge als neue graue Vermutungen. */
-export function addSuggestions(session: Session, suggestions: Suggestion[]): Session {
+/** Ergänzt Vorschläge als neue graue Vermutungen, auf Wunsch an einer anderen Bubble hängend. */
+export function addSuggestions(session: Session, suggestions: Suggestion[], parentId?: string): Session {
   const start = nextId(session);
+  const parent = parentId && session.bubbles.some((b) => b.id === parentId) ? { parentId } : {};
   const added = suggestions.slice(0, MAX_BUBBLES - session.bubbles.length).map(
-    (s, i): Bubble => ({ ...s, id: `b${start + i}`, status: 'open', weight: null, notes: {}, origin: 'suggested' }),
+    (s, i): Bubble => ({ ...s, ...parent, id: `b${start + i}`, status: 'open', weight: null, notes: {}, origin: 'suggested' }),
   );
   return { ...session, bubbles: [...session.bubbles, ...added] };
 }
@@ -94,6 +95,16 @@ export function addOwnBubble(session: Session, label: string, kind: BubbleKind):
   };
 }
 
+/** Was an der gelöschten Bubble hing, hängt danach wieder am Problem. */
 export function removeBubble(session: Session, id: string): Session {
-  return { ...session, bubbles: session.bubbles.filter((b) => b.id !== id) };
+  return {
+    ...session,
+    bubbles: session.bubbles
+      .filter((b) => b.id !== id)
+      .map((b) => {
+        if (b.parentId !== id) return b;
+        const { parentId: _, ...rest } = b;
+        return rest;
+      }),
+  };
 }

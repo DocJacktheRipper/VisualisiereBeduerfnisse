@@ -90,6 +90,19 @@ describe('layout', () => {
     });
   }
 
+  it('auch mit angehängten Bubbles keine Überlappung', () => {
+    for (const [w, h] of [[360, 480], [1280, 700]] as const) {
+      let session = s.createSession('P', null, EXAMPLES[0]!.suggestions.slice(0, 5));
+      session = s.addSuggestions(session, EXAMPLES[1]!.suggestions.slice(0, 4), 'b1');
+      session = s.addSuggestions(session, EXAMPLES[2]!.suggestions.slice(0, 3), 'b6');
+      const { center, nodes } = layoutMap(session.bubbles, w, h);
+      const all = [center, ...Object.values(nodes)];
+      all.forEach((a, i) => {
+        for (const b of all.slice(i + 1)) expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(a.r + b.r - 1);
+      });
+    }
+  });
+
   it('mehr Gewicht heißt größer und näher', () => {
     const at = (weight: number) => {
       const { center, nodes } = layoutMap(s.setWeight(start(), 'b0', weight).bubbles, 1200, 720);

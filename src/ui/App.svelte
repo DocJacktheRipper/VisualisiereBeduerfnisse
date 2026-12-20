@@ -102,7 +102,8 @@
         {/if}
       </div>
       {#if view === 'map'}
-        <MapView {session} {provider} change={(s) => (session = s)} {more} finish={() => (view = 'summary')} />
+        <MapView {session} {provider} change={(s) => (session = s)} {more} finish={() => (view = 'summary')}
+          onCrisis={() => (crisis = true)} />
       {:else}
         <Summary {session} back={() => (view = 'map')} />
       {/if}

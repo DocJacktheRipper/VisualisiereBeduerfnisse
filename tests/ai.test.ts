@@ -90,3 +90,25 @@ describe('Streaming', () => {
     expect(textOf(null)).toBe('');
   });
 });
+
+describe('Vorschläge aus dem Gespräch', () => {
+  it('hängen an ihrer Bubble und fallen beim Löschen auf das Problem zurück', async () => {
+    const { addOwnBubble, removeBubble } = await import('../src/core/session');
+    let session = addOwnBubble(createSession('P', null, []), 'Erwartungen', 'reason');
+    session = addSuggestions(session, [{ kind: 'need', label: 'Sicherheit', question: '?' }], 'b0');
+    expect(session.bubbles[1]!.parentId).toBe('b0');
+    expect(addSuggestions(session, [{ kind: 'need', label: 'X', question: '?' }], 'gibt-es-nicht').bubbles[2]!.parentId).toBeUndefined();
+    expect(removeBubble(session, 'b0').bubbles[0]!.parentId).toBeUndefined();
+  });
+
+  it('Prompt enthält das Gespräch und die Karte', async () => {
+    const { buildRelatedMessages } = await import('../src/providers/mistral/prompts');
+    const session = createSession('Ich sage zu allem ja', null, example.suggestions.slice(0, 3));
+    const [system, user] = buildRelatedMessages(session, session.bubbles[0]!, [
+      { role: 'user', text: 'Ich weiß nie, was andere von mir erwarten.' },
+    ], 2);
+    expect(system!.content).toContain('0 bis 2');
+    expect(user!.content).toContain('Person: Ich weiß nie, was andere von mir erwarten.');
+    expect(user!.content).toContain(session.bubbles[2]!.label);
+  });
+});

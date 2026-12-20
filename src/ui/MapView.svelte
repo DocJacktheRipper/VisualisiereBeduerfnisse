@@ -7,12 +7,13 @@
   import type { Provider } from '../providers/types';
   import BubblePanel from './BubblePanel.svelte';
 
-  let { session, provider, change, more, finish }: {
+  let { session, provider, change, more, finish, onCrisis }: {
     session: Session;
     provider: Provider;
     change: (s: Session) => void;
     more: () => Promise<string>;
     finish: () => void;
+    onCrisis: () => void;
   } = $props();
 
   let loadingMore = $state(false);
@@ -114,8 +115,9 @@
     <svg {width} {height} aria-hidden="true">
       {#each session.bubbles as b (b.id)}
         {const node = $derived(shown.current.nodes[b.id])}
+        {const from = $derived((b.parentId && shown.current.nodes[b.parentId]) || shown.current.center)}
         {#if node}
-          <line x1={shown.current.center.x} y1={shown.current.center.y} x2={node.x} y2={node.y}
+          <line x1={from.x} y1={from.y} x2={node.x} y2={node.y}
             class="{b.status} {b.kind}" stroke-width={b.status === 'fits' ? 1.5 + (b.weight ?? 0) / 16 : 1.5} />
         {/if}
       {/each}
@@ -149,7 +151,7 @@
       style:width={narrow ? null : `${PANEL_WIDTH}px`}
       style:left={panelPosition && `${panelPosition.x}px`} style:top={panelPosition && `${panelPosition.y}px`}>
       {#key selected.id}
-        <BubblePanel {session} bubble={selectedBubble} {provider} {change} {close} />
+        <BubblePanel {session} bubble={selectedBubble} {provider} {change} {close} {onCrisis} />
       {/key}
     </div>
   {/if}

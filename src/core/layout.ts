@@ -28,16 +28,36 @@ export function layoutMap(bubbles: Bubble[], width: number, height: number): Lay
   const maxR = Math.max(minR + 12, 84 * unit);
   const center: Node = { x: width / 2, y: height / 2, r: Math.max(46, 92 * unit) };
 
-  const list = bubbles.map((b, i) => {
+  const ids = new Set(bubbles.map((b) => b.id));
+  const roots = bubbles.filter((b) => !b.parentId || !ids.has(b.parentId));
+  const placed = new Map<string, Node>();
+  const childCount = new Map<string, number>();
+
+  // Eltern stehen in der Liste immer vor ihren Kindern, weil Kinder später dazukommen.
+  const list = bubbles.map((b) => {
     const t = b.status === 'fits' ? (b.weight ?? 0) / 100 : 0;
     const r = b.status === 'fits' ? mix(minR, maxR, t) : b.status === 'open' ? mix(minR, maxR, 0.3) : minR;
-    // closeness 1 = direkt an der Mitte, 0 = am Rand
-    const closeness = b.status === 'fits' ? mix(0.25, 1, t) : b.status === 'open' ? 0.3 : 0;
-    const angle = -Math.PI / 2 + ((i + 0.5) / n) * Math.PI * 2;
-    const near = center.r + r + 18;
-    const x = center.x + Math.cos(angle) * mix(Math.max(near, width / 2 - r - GAP), near, closeness);
-    const y = center.y + Math.sin(angle) * mix(Math.max(near, height / 2 - r - GAP), near, closeness);
-    return { id: b.id, x, y, r };
+    const parent = b.parentId ? placed.get(b.parentId) : undefined;
+    let x: number;
+    let y: number;
+    if (parent) {
+      // Kinder starten außen neben ihrer Eltern-Bubble, abwechselnd links und rechts.
+      const k = childCount.get(b.parentId!) ?? 0;
+      childCount.set(b.parentId!, k + 1);
+      const angle = Math.atan2(parent.y - center.y, parent.x - center.x) + (k % 2 ? -1 : 1) * (0.5 + 0.3 * Math.floor(k / 2));
+      x = parent.x + Math.cos(angle) * (parent.r + r + 44);
+      y = parent.y + Math.sin(angle) * (parent.r + r + 44);
+    } else {
+      // closeness 1 = direkt an der Mitte, 0 = am Rand
+      const closeness = b.status === 'fits' ? mix(0.25, 1, t) : b.status === 'open' ? 0.3 : 0;
+      const angle = -Math.PI / 2 + ((roots.indexOf(b) + 0.5) / roots.length) * Math.PI * 2;
+      const near = center.r + r + 18;
+      x = center.x + Math.cos(angle) * mix(Math.max(near, width / 2 - r - GAP), near, closeness);
+      y = center.y + Math.sin(angle) * mix(Math.max(near, height / 2 - r - GAP), near, closeness);
+    }
+    const node = { id: b.id, x, y, r };
+    placed.set(b.id, node);
+    return node;
   });
 
   // Überlappungen auflösen: Paare auseinanderschieben, im Rahmen halten.

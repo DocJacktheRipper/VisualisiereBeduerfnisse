@@ -50,6 +50,7 @@ Ziel: für sich ausloten, welche Aspekte, Gründe und Bedürfnisse hinter einem 
 - Mistral: Vorschläge als strukturierte JSON-Antwort, „Irgendwas fehlt.“ (3 weitere, ohne Wiederholungen, berücksichtigt Abgelehntes und Gewichte), Chat je Bubble mit Streaming. Beleuchtungspunkte starten mit KI den Chat, ohne KI öffnen sie ein Notizfeld.
 - Start mit 5 Bubbles, höchstens 12.
 - Eigener Schlüssel in den Einstellungen (direkt aus dem Browser, EU-Rechenzentrum voreingestellt) oder beim Entwickeln aus `.env` über den Entwicklungsserver.
+- Vorschläge aus dem Gespräch (Idee von Jack): Nach jeder Chat-Antwort prüft die KI, ob weitere Gründe/Bedürfnisse anklingen (0–2). Sie erscheinen im Chat unter „Könnte auch mitspielen“; mit „+ Karte“ landen sie als graue Bubble, die an der besprochenen Bubble hängt statt an der Mitte (erster Schritt Richtung Perceived Causal Networks).
 - Krisenhinweis: Die KI meldet Anzeichen für eine akute Krise, die App zeigt dann Telefonseelsorge und 112.
 
 ## Einordnung der Vorbilder

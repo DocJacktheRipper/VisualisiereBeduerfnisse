@@ -24,6 +24,8 @@ export interface Bubble extends Suggestion {
   /** Eigene Gedanken je Beleuchtungspunkt. */
   notes: Record<string, string>;
   origin: 'suggested' | 'own';
+  /** Bubble, aus deren Gespräch dieser Vorschlag entstand. Fehlt: hängt am Problem. */
+  parentId?: string;
   /** Gespräch zu dieser Bubble (nur mit KI). */
   chat?: ChatMessage[];
 }
