@@ -255,3 +255,27 @@ Beleuchtungspunkte:
 
   return [{ role: 'system', content: `${BASE_RULES}\n\n${describeContext(session)}\n\n${focus}` }, ...history];
 }
+
+/** Notiz für die gespeicherte Auswertung: woher kommt dieser Grund, nach den Worten der Person? */
+export function buildOriginSummaryMessages(session: Session, bubble: Bubble): ApiMessage[] {
+  return [
+    {
+      role: 'system',
+      content: `Du schreibst für eine Person eine kurze Notiz für ihr Selbstreflexions-Tagebuch. Thema: Woher kommt bei ihr „${bubble.label}“?
+
+Regeln:
+- 1 bis 3 kurze Sätze in der Ich-Form der Person, als hätte sie es selbst notiert.
+- Nur was sie im Gespräch selbst gesagt oder ausdrücklich bestätigt hat: frühere Erlebnisse, gelernte Sätze, Muster. Keine eigenen Deutungen, keine Diagnosen, keine Schuldzuweisungen, keine Ratschläge.
+- Deutungen von VisBed übernimmst du nur, wenn die Person ihnen danach ausdrücklich zugestimmt hat. Ein „vielleicht“ von VisBed ohne Antwort gehört nicht hinein.
+- Hat sie nichts zur Herkunft gesagt, antworte mit genau: -
+- Reiner Text ohne Markdown.`,
+    },
+    {
+      role: 'user',
+      content: `${describeContext(session)}
+
+Gespräch über „${bubble.label}“:
+${describeChat(bubble.chat ?? [])}`,
+    },
+  ];
+}

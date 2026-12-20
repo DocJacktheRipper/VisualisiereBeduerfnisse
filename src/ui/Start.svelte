@@ -1,8 +1,21 @@
 <script lang="ts">
   import { FEELINGS, findFeeling } from '../core/feelings';
+  import { strongest, type SavedEntry } from '../core/saved';
+  import { ORIGIN_TOPIC } from '../core/topics';
   import { EXAMPLES } from '../providers/demo';
+  import { deleteSaved, saved } from './saved.svelte';
 
-  let { begin, busy }: { begin: (problem: string, feelingId: string | null) => void; busy: boolean } = $props();
+  let { begin, busy, open }: {
+    begin: (problem: string, feelingId: string | null) => void;
+    busy: boolean;
+    open: (entry: SavedEntry) => void;
+  } = $props();
+
+  const date = (iso: string) => new Date(iso).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  function remove(entry: SavedEntry) {
+    if (confirm(`„${entry.session.problem}“ endgültig löschen? Das lässt sich nicht rückgängig machen.`)) deleteSaved(entry.id);
+  }
 
   let path = $state<'problem' | 'feeling' | null>(null);
   let step = $state<'problem' | 'feeling'>('problem');
@@ -51,6 +64,33 @@
         <small class="muted">Starte mit einem Gefühl</small>
       </button>
     </div>
+
+    {#if saved.entries.length}
+      <div class="saved">
+        <h2>Gespeichert</h2>
+        {#each saved.entries as entry (entry.id)}
+          {const top = $derived([...strongest(entry.session, 'reason'), ...strongest(entry.session, 'need')].sort((a, b) => (b.weight ?? 0) - (a.weight ?? 0)).slice(0, 3))}
+          {const origins = $derived(entry.session.bubbles.filter((b) => b.notes[ORIGIN_TOPIC.id]?.trim()).length)}
+          <article>
+            <div class="entry">
+              <small class="muted">{date(entry.savedAt)}</small>
+              <strong>{entry.session.problem}</strong>
+              {#if top.length}
+                <span class="small">
+                  {#each top as b, i}<span class={b.kind}>{b.label}</span>{i < top.length - 1 ? ' · ' : ''}{/each}
+                </span>
+              {/if}
+              {#if origins}<small class="muted">{origins === 1 ? 'Eine Notiz' : `${origins} Notizen`}, woher das kommt</small>{/if}
+            </div>
+            <div class="actions">
+              <button class="btn" onclick={() => open(entry)}>Öffnen</button>
+              <button class="btn delete" onclick={() => remove(entry)} aria-label="„{entry.session.problem}“ löschen">Löschen</button>
+            </div>
+          </article>
+        {/each}
+        <p class="small muted">Nur in diesem Browser gespeichert.</p>
+      </div>
+    {/if}
   {:else}
     <div class="chat">
       {#if path === 'feeling' && step === 'problem' && feeling}
@@ -115,5 +155,13 @@
   .feeling { display: grid; justify-items: center; gap: 0.2rem; padding: 0.9rem 0.3rem; border: 2px solid transparent; border-radius: 20px; background: hsl(var(--hue) var(--tile-s) var(--tile-l)); transition: transform 0.15s; }
   .feeling:hover { transform: scale(1.04); border-color: hsl(var(--hue) 45% 55%); }
   .feeling span { font-size: 2rem; line-height: 1.2; }
+  .saved { display: grid; gap: 0.6rem; margin-top: 2.5rem; }
+  .saved h2 { font-size: 1.1rem; }
+  article { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: space-between; align-items: center; padding: 0.8rem 1rem; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
+  .entry { display: grid; gap: 0.15rem; min-width: 0; flex: 1 1 16rem; overflow-wrap: anywhere; }
+  .entry .reason { color: var(--reason); }
+  .entry .need { color: var(--need); }
+  .actions { display: flex; gap: 0.4rem; }
+  .delete:hover { border-color: var(--reason); color: var(--reason); }
   .back { border: 0; background: none; padding: 0.6rem 0; }
 </style>

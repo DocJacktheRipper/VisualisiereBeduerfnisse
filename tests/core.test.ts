@@ -157,3 +157,21 @@ describe('verschieben', () => {
     expect(s.setPin(session, 'b0', null).bubbles[0]!.pin).toBeUndefined();
   });
 });
+
+describe('Speichern', () => {
+  it('liest gespeicherte Einträge, überspringt Kaputtes und löscht gezielt', async () => {
+    const { parseSaved, upsertEntry, removeEntry, strongest } = await import('../src/core/saved');
+    const session = s.setWeight(s.setWeight(start(), 'b0', 30), 'b1', 80);
+    const a = { id: 'a', savedAt: '2026-12-20T10:00:00.000Z', session };
+    const b = { id: 'b', savedAt: '2026-12-20T11:00:00.000Z', session };
+    let list = upsertEntry(upsertEntry([], a), b);
+    expect(list.map((e) => e.id)).toEqual(['b', 'a']);
+    list = upsertEntry(list, { ...a, savedAt: '2026-12-20T12:00:00.000Z' });
+    expect(list.map((e) => e.id)).toEqual(['a', 'b']);
+    expect(parseSaved(JSON.stringify([...list, { id: 1 }, null]))).toHaveLength(2);
+    expect(parseSaved('kaputt')).toEqual([]);
+    expect(removeEntry(list, 'a').map((e) => e.id)).toEqual(['b']);
+    const kind = session.bubbles[1]!.kind;
+    expect(strongest(session, kind)[0]!.id).toBe('b1');
+  });
+});

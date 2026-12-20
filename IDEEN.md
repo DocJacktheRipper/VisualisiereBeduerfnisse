@@ -61,6 +61,8 @@ Ziel: für sich ausloten, welche Aspekte, Gründe und Bedürfnisse hinter einem 
 - Modelle getrennt (Wunsch Jack): Gespräche mit Mistral Large (genauere Nachfragen, 5–25 s), Bubble-Vorschläge mit Small (rund 2 s). In den Einstellungen änderbar.
 - Pop-up: erst Slider, dann „✕ Passt nicht“ / „✓ Spielt mit“ als Bestätigung; beide schließen das Pop-up (Wunsch Jack).
 - „Woher kommt das?“ (Wunsch Jack): neuer Beleuchtungspunkt in jedem Pop-up und eigener Abschnitt in der Auswertung für alle Gründe, die mitspielen (stärkste zuerst). KI erkundet frühere Erlebnisse und früh gelernte Sätze behutsam: einladen statt drängen, keine Schuldzuweisung, keine Diagnose; bei schweren Erfahrungen würdigen, nicht vertiefen, auf Therapie oder Beratung hinweisen.
+- Speichern (Wunsch Jack): In der Auswertung manuell speichern, nur im Browser (localStorage). Je mitspielendem Grund eine Notiz „Woher kommt das bei mir?“; die KI fasst sie aus dem Gespräch zusammen, in Ich-Form und nur mit dem, was die Person selbst gesagt oder bestätigt hat. Startseite listet Gespeichertes zum Öffnen und Löschen.
+- Später (Jack): Aus den gesammelten Erinnerungen ableiten, wie viel Einfluss ein Ereignis noch hat, etwa wenn dieselbe Herkunft bei mehreren Problemen auftaucht. Dafür wäre ein eigenes Feld je Erlebnis sinnvoll (statt nur Freitext), damit man Erlebnisse über Auswertungen hinweg verknüpfen kann.
 - „Ja“ bedeutet überall „spielt beim Problem mit“ (Hinweis Jack): Bedürfnisse werden als Mangel/Sorge erfragt; Knopf „Spielt mit“, Slider „Wie stark spielt das mit?“.
 - Krisenhinweis: Die KI meldet Anzeichen für eine akute Krise, die App zeigt dann Telefonseelsorge und 112.
 

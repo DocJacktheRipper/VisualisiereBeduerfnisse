@@ -11,8 +11,13 @@
   import { currentProvider, detectDevKey } from './settings.svelte';
   import Start from './Start.svelte';
   import Summary from './Summary.svelte';
+  import { saveSession } from './saved.svelte';
+  import type { SavedEntry } from '../core/saved';
 
   let session = $state.raw<Session | null>(null);
+  /** Gespeicherter Stand dieser Sitzung (Kennung, Zeitpunkt und genau das gespeicherte Objekt). */
+  let stored = $state.raw<{ id: string; savedAt: string; session: Session } | null>(null);
+  const dirty = $derived(stored !== null && stored.session !== session);
   let view = $state<'map' | 'summary'>('map');
   let busy = $state(false);
   let error = $state('');
@@ -34,6 +39,7 @@
     try {
       const result = await provider.suggest({ problem, feelingId, bubbles: [] }, INITIAL_COUNT);
       session = createSession(problem, feelingId, result.suggestions);
+      stored = null;
       crisis = result.crisis;
       view = 'map';
     } catch (e) {
@@ -56,6 +62,13 @@
     }
   }
 
+  function openSaved(entry: SavedEntry) {
+    session = entry.session;
+    stored = entry;
+    crisis = false;
+    view = 'summary';
+  }
+
   function restart() {
     const touched =
       session?.problemChat?.length ||
@@ -63,8 +76,10 @@
       session?.bubbles.some(
         (b) => b.status !== 'open' || Object.values(b.notes).some(Boolean) || b.chat?.length,
       );
-    if (touched && !confirm('Neu anfangen? Diese Karte wird nicht gespeichert.')) return;
+    const unsaved = stored ? dirty : touched;
+    if (unsaved && !confirm('Neu anfangen? Nicht gespeicherte Änderungen gehen verloren.')) return;
     session = null;
+    stored = null;
     crisis = false;
   }
 </script>
@@ -84,7 +99,7 @@
 
   <main>
     {#if !session}
-      <Start {begin} {busy} />
+      <Start {begin} {busy} open={openSaved} />
       {#if error}<p class="error" role="alert">{error}</p>{/if}
     {:else}
       <div class="problem">
@@ -108,7 +123,8 @@
         <MapView {session} {provider} change={(s) => (session = s)} {more} finish={() => (view = 'summary')}
           onCrisis={() => (crisis = true)} />
       {:else}
-        <Summary {session} {provider} change={(s) => (session = s)} onCrisis={() => (crisis = true)} back={() => (view = 'map')} />
+        <Summary {session} {provider} change={(s) => (session = s)} onCrisis={() => (crisis = true)} back={() => (view = 'map')}
+          save={(s) => (stored = saveSession(s, stored?.id))} savedAt={stored?.savedAt ?? null} {dirty} />
       {/if}
     {/if}
   </main>

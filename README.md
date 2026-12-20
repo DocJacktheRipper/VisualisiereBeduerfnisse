@@ -2,7 +2,7 @@
 
 Werkzeug zur Selbstreflexion: Zu einem Problem erscheinen mögliche Gründe und Bedürfnisse als Bubbles. Man bestätigt, verwirft und gewichtet sie selbst. Keine Diagnose, kein Ersatz für Beratung oder Therapie.
 
-Stand: Demo mit vorbereiteten Beispielen oder mit Mistral AI (eigener API-Schlüssel). Nichts wird gespeichert. Ideen und Quellen: [IDEEN.md](IDEEN.md), [QUELLEN.md](QUELLEN.md).
+Stand: Demo mit vorbereiteten Beispielen oder mit Mistral AI (eigener API-Schlüssel). Gespeichert wird nur auf Wunsch in der Auswertung, im Browser (localStorage). Ideen und Quellen: [IDEEN.md](IDEEN.md), [QUELLEN.md](QUELLEN.md).
 
 ## Starten
 

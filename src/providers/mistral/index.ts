@@ -3,7 +3,7 @@ import type { Provider } from '../types';
 import { ProviderError } from '../types';
 import { complete, stream, type MistralConfig } from './client';
 import type { ApiMessage } from './prompts';
-import { buildChatMessages, buildRelatedMessages, buildSuggestMessages, parseSuggestResult, SUGGEST_SCHEMA } from './prompts';
+import { buildChatMessages, buildOriginSummaryMessages, buildRelatedMessages, buildSuggestMessages, parseSuggestResult, SUGGEST_SCHEMA } from './prompts';
 
 export const MISTRAL_DEFAULT_MODEL = 'mistral-small-latest';
 /** Large fragt im Gespräch deutlich genauer nach, braucht aber 5 bis 25 Sekunden pro Antwort. */
@@ -49,6 +49,15 @@ export function createMistralProvider(config: MistralConfig): Provider {
     suggest: (context, count, signal) => structured(buildSuggestMessages(context, count), context.bubbles, count, signal),
     related: (session, bubble, messages, count, signal) =>
       structured(buildRelatedMessages(session, bubble, messages, count), session.bubbles, count, signal),
+    async summarizeOrigin(session, bubble, signal) {
+      const text = await complete(
+        config,
+        { messages: buildOriginSummaryMessages(session, bubble), temperature: 0.2, max_tokens: 300 + extraTokens, ...reasoning },
+        signal,
+      );
+      const clean = text.replace(/[*_#`]/g, '').trim();
+      return clean === '-' ? '' : clean;
+    },
     chat(session, bubble, messages, signal) {
       return stream(
         { ...config, model: chatModel },

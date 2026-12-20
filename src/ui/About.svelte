@@ -16,12 +16,13 @@
   {#if ai}
     <p>
       Deine Eingaben gehen direkt von diesem Browser an Mistral AI, um Vorschläge und Antworten zu erzeugen. VisBed selbst
-      speichert nichts; nach dem Neuladen ist die Karte weg.
+      speichert nur, wenn du in der Auswertung „Speichern“ drückst, und dann nur in diesem Browser. Gespeichertes kannst
+      du auf der Startseite jederzeit löschen.
     </p>
   {:else}
     <p>
-      Die Demo arbeitet mit vorbereiteten Vermutungen, ohne KI. Deine Eingaben bleiben in diesem Browserfenster, werden
-      nicht gespeichert und sind nach dem Neuladen weg.
+      Die Demo arbeitet mit vorbereiteten Vermutungen, ohne KI. Deine Eingaben bleiben in diesem Browser. Gespeichert wird
+      nur, wenn du in der Auswertung „Speichern“ drückst; löschen kannst du es auf der Startseite.
     </p>
   {/if}
   <h3>Wenn es dir gerade sehr schlecht geht</h3>

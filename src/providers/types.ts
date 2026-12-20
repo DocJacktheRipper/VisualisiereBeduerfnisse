@@ -26,6 +26,8 @@ export interface Provider {
   /** Vorschläge, die im Gespräch zu einer Bubble (null: zum Problem) anklingen (0 bis count). */
   related?(session: Session, bubble: Bubble | null, messages: ChatMessage[], count: number, signal?: AbortSignal): Promise<SuggestResult>;
   /** Fehlt, wenn der Anbieter nicht chatten kann. Liefert die Antwort Stück für Stück. */
+  /** Kurze Notiz in Ich-Form, woher ein Grund laut Gespräch kommt; leer, wenn dazu nichts gesagt wurde. */
+  summarizeOrigin?(session: Session, bubble: Bubble, signal?: AbortSignal): Promise<string>;
   chat?(session: Session, bubble: Bubble | null, messages: ChatMessage[], signal?: AbortSignal): AsyncIterable<string>;
 }
 
