@@ -1,0 +1,38 @@
+<script lang="ts">
+  let dialog: HTMLDialogElement;
+  export const open = () => dialog.showModal();
+</script>
+
+<dialog bind:this={dialog} aria-labelledby="about-title">
+  <h2 id="about-title">Über VisBed</h2>
+  <p>
+    VisBed ist ein Werkzeug zur Selbstreflexion, inspiriert von psychologischen Bedürfnismodellen. Es stellt keine
+    Diagnosen und ersetzt keine Beratung oder Therapie. Die Vorschläge können falsch sein. Was zutrifft, entscheidest du.
+  </p>
+  <h3>Deine Daten</h3>
+  <p>
+    Diese Demo arbeitet mit vorbereiteten Vermutungen, ohne KI. Deine Eingaben bleiben in diesem Browserfenster, werden
+    nicht gespeichert und sind nach dem Neuladen weg.
+  </p>
+  <h3>Wenn es dir gerade sehr schlecht geht</h3>
+  <p>
+    Sprich bitte mit einem Menschen. Die Telefonseelsorge ist in Deutschland kostenlos und rund um die Uhr erreichbar:
+    <a href="tel:08001110111">0800 111 0 111</a>. In akuter Gefahr wähle <a href="tel:112">112</a>.
+  </p>
+  <h3>Quelle</h3>
+  <p class="small">
+    Bedürfnisse sinngemäß übersetzt und gekürzt nach Desmet &amp; Fokkinga (2020),
+    <a href="https://doi.org/10.3390/mti4030038" target="_blank" rel="noreferrer">Beyond Maslow’s Pyramid</a>,
+    <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a>.
+  </p>
+  <form method="dialog"><button class="btn primary">Schließen</button></form>
+</dialog>
+
+<style>
+  dialog { max-width: 34rem; width: calc(100% - 2rem); border: 0; border-radius: 18px; padding: 1.5rem; background: var(--card); color: var(--ink); box-shadow: var(--shadow); }
+  dialog::backdrop { background: rgb(0 0 0 / 0.45); }
+  h3 { font-size: 1rem; margin-top: 1rem; }
+  h2 { margin-bottom: 0.5rem; }
+  a { color: inherit; }
+  form { margin-top: 1.25rem; text-align: right; }
+</style>

@@ -1,0 +1,129 @@
+# VisBed: Ideensammlung
+
+Stand: 20.12.2026. Noch nichts umgesetzt. Quellen und Links: [QUELLEN.md](QUELLEN.md)
+
+## Grundidee
+
+Man bespricht ein **konkretes Problem** mit einem Chatbot. Der Chatbot achtet darauf, welche Gründe und Bedürfnisse dahinterstecken könnten, und weist darauf hin. Daraus entsteht eine Grafik mit Gewichtung, die man selbst verändern kann.
+
+Ziel: für sich ausloten, welche Aspekte, Gründe und Bedürfnisse hinter einem Problem stecken und wie stark sie jeweils wiegen (z. B. 20 % Sicherheit, 50 % soziale Interaktion).
+
+## Bisher festgehalten (von Jack)
+
+- Im Mittelpunkt steht die genaue Analyse eines spezifischen Problems, **eher kein Tagebuch**.
+- Optisch ungefähr wie **Life Map AI** (Karte mit Kreisen).
+- Der Fokus der Karte liegt auf **Gründen und Bedürfnissen**, eher nicht auf den direkten Umständen. Noch nicht endgültig entschieden.
+- Gewichtung durch den Chatbot und/oder von Hand in der Grafik.
+- Am Ende am besten eine App, eventuell zuerst eine Web-App, die man leicht online bereitstellen kann.
+- Perceived Causal Networks sind als Ansatz sehr spannend.
+
+### Gewünschter Ablauf (von Jack)
+
+1. **Einstieg:** ein Problem erzählen oder, je nachdem, zuerst ein Gefühl aus einer grafisch schön gestalteten Liste auswählen.
+2. **Grafik mit Vermutungen:** Um das Problem erscheinen mehrere verbundene, zunächst ausgegraute Bubbles mit möglichen Gründen/Bedürfnissen.
+3. **Antippen und entscheiden:** „passt“ oder „passt eher nicht“, oder per Slider angeben, zu wie viel Prozent es sich stimmig anfühlt.
+4. **Selbst gewichten** ist sehr wichtig.
+5. **Speichern** langfristig, für die Demo nicht nötig.
+
+### Bubble-Menü und Chat (von Jack)
+
+- Der Einstieg darf ruhig ein Chatbot sein, gerade bei „Ich habe ein Problem“.
+- Tippt man auf eine Bubble, öffnet sich ein Pop-up: X (ablehnen), Haken (passt), Slider und Chat.
+- Entweder visuell per Slider gewichten oder im Chat darüber sprechen, was gemeint ist.
+- Im Pop-up verschiedene Beleuchtungspunkte direkt auswählbar, von denen aus ein Chat startet.
+
+### Grundsätze (von Jack)
+
+- Langfristig **Open Source**, auch aus Datenschutzgründen.
+- Man kann in der App eine **eigene API anbinden**.
+- **Kein medizinisches Versprechen**, nirgends. Nur Selbstreflexion/Analyse, mit sichtbarem Hinweis ähnlich wie bei Life Map AI („Inspired by psychological ideas, CBT-informed reflection and systems analysis. Not a clinical or therapeutic service.“).
+
+## Einordnung der Vorbilder
+
+| Vorbild | Interessant | Passt nicht / fehlt |
+|---|---|---|
+| Life Map AI | Optik, Nähe zur Mitte = Einfluss | zeigt eher Lebensumstände als Bedürfnisse |
+| Insight You | vom Prinzip her nah dran, korrigierbares Netz | Tagebuch |
+| NVC AI | Chat erkennt Gefühle und Bedürfnisse | das Visuelle |
+| Elora | – | passt eher weniger |
+| Perceived Causal Networks | Menschen gewichten Ursachen selbst | Forschungsmethode, kein fertiges Produkt |
+
+## Vorschläge (von Claude, noch nicht entschieden)
+
+### Ablauf (erster Entwurf, wo abweichend gilt Jacks Ablauf oben)
+1. Problem erzählen: Der Chatbot fragt nach Situation, Gefühlen und was daran wichtig ist.
+2. Vermutungen als Fragen anbieten; man bestätigt, verwirft oder formuliert um.
+3. Die Karte entsteht mit: Problem → Gründe → Bedürfnisse. Jeder Punkt verweist auf die Aussage, aus der er stammt.
+4. Selbst gewichten: Kreise verändern, ergänzen, löschen.
+5. Auswerten: Was überrascht? Was wäre ein kleiner nächster Schritt?
+
+### Karte
+- Problem in der Mitte, Gründe und Bedürfnisse als Kreise darum.
+- Je näher an der Mitte und/oder je größer, desto wichtiger.
+- Umstände könnten klein, ausblendbar oder als Text am jeweiligen Grund erscheinen.
+- Idee aus den Perceived Causal Networks: Verbindungen bekommen eine eigene Stärke („Wie sehr trägt A zu B bei?“).
+
+### Gewichtung
+- Jedes Bedürfnis einzeln von 0 bis 10 bewerten, Prozentanteile daraus berechnen.
+- KI-Vorschlag und eigene Einschätzung getrennt halten (neuer Vorschlag: KI-Wert gar nicht oder erst nachträglich zeigen).
+- Prozentwerte sind Einschätzungen, keine Messwerte.
+
+### Bubbles (Ergänzung zu Jacks Ablauf)
+- Grau = Vermutung; bestätigt = farbig; „passt eher nicht“ = verblasst und rückt an den Rand, bleibt aber zurückholbar.
+- Slider verändert Größe und Abstand zur Mitte sofort sichtbar.
+- Slider heißt „Wie sehr trifft das zu?“ (0–100 % je Bubble). Die Werte müssen zusammen nicht 100 ergeben; Anteile nur in der Auswertung.
+- Graue Bubbles ohne Prozentwert der KI, damit deren Schätzung nicht beeinflusst.
+- Eigene Bubbles ergänzen können.
+- Einstieg über ein Gefühl: danach kurz fragen, worum es geht.
+- Demo zuerst mit vorbereiteten Beispielen ohne KI, danach KI anschließen.
+
+### Chat an der Bubble
+- Beleuchtungspunkte, z. B.: „Was ist damit gemeint?“, „Woran merke ich das?“, „Wann war es anders?“, „Was bräuchte ich?“
+- Der Chat kennt das Problem und die angetippte Bubble.
+- Der Chat kann Änderungen vorschlagen (umbenennen, aufteilen, neue Bubble), übernommen wird erst nach Bestätigung. Den Slider stellt man immer selbst.
+
+### Eigene API
+- Schlüssel bleibt lokal auf dem Gerät; die App spricht direkt mit dem gewählten Anbieter, kein eigener Server nötig.
+- Mehrere Anbieter über eine gemeinsame Schnittstelle, auch lokale Modelle (z. B. Ollama), dann verlässt der Text das Gerät nicht.
+- Vor dem ersten Chat anzeigen, an wen der Text geht.
+- Nachteil: Ein eigener API-Schlüssel ist für viele eine Hürde. Deshalb Beispielmodus ohne KI behalten.
+
+### Hinweistext (Entwurf)
+> VisBed ist ein Werkzeug zur Selbstreflexion, inspiriert von psychologischen Bedürfnismodellen. Es stellt keine Diagnosen und ersetzt keine Beratung oder Therapie. Die Vorschläge stammen von einer KI und können falsch sein. Was zutrifft, entscheidest du.
+
+### Bedürfnisliste
+13 Grundbedürfnisse nach Desmet & Fokkinga (2020), sinngemäß übersetzt: Autonomie, Schönheit, Komfort, Gemeinschaft, Kompetenz, Fitness, Wirksamkeit, Moral, Sinn, Anerkennung, Verbundenheit, Sicherheit, Anregung. Je vier Unterbedürfnisse. Lizenz CC BY, also mit Namensnennung nutzbar.
+
+### Technik
+**Umgesetzt in der Demo (20.12.2026):** Svelte 5 + TypeScript + Vite, kein Server, Kernlogik in `src/core/` getrennt von der Oberfläche, Vermutungen über austauschbare Provider in `src/providers/`. Rust/WebAssembly bewusst nicht, da kein Rechenengpass; Rust später eventuell über Tauri als App-Hülle. Details: README.md.
+In der App heißt „Relatedness“ kurz „Nähe“, „Comfort“ „Ruhe“, „Fitness“ „Energie“, „Morality“ „Werte“.
+
+Ursprüngliche Vorschläge:
+- React + TypeScript als installierbare Web-App, später Capacitor für die App-Stores.
+- Karte mit React Flow oder D3.
+- Kein eigener Server nötig, weil man die eigene API anbindet (ersetzt die frühere Server-Idee); das Modell liefert Chattext und Kartendaten in festem Format.
+- Grobe Kosten: 0,02 $ (Haiku 5.5) bis 0,36 $ (Sonnet 5.5) pro Gespräch. Annahme: 20 Runden, 140.000 Eingabe- und 8.000 Ausgabe-Tokens, ohne Caching, Preise vom Dezember 2026.
+- Anfangs nur lokal im Browser speichern. Der Chattext geht trotzdem an den KI-Anbieter.
+
+### Zu beachten
+- Datenschutz: Gespräche können Gesundheitsdaten enthalten (Art. 9 DSGVO), in der Regel ausdrückliche Einwilligung nötig.
+- Als Selbstreflexion gestalten und bewerben, nicht als Diagnose oder Therapie (Medizinprodukterecht).
+- Kenntlich machen, dass man mit einer KI spricht (EU AI Act, Art. 50).
+- Der Bot soll fragen statt behaupten, nicht nur zustimmen und in Krisen auf echte Hilfe verweisen.
+- Vor einer Veröffentlichung rechtlich prüfen lassen.
+
+### Reihenfolge
+1. Gespräch testen: nur der Chatbot, mit 5 bis 10 echten Problemen.
+2. Prototyp: Chat und veränderbare Karte.
+3. Test mit einigen Leuten: Hilft die Karte mehr als der Chat allein?
+4. Online stellen: Datenschutz, Krisenhinweise, Kostenlimit.
+5. Ausbauen, dann App-Stores.
+
+## Offene Fragen
+
+- Welche Open-Source-Lizenz (z. B. AGPL oder MIT)?
+- Erst nur für Jack oder von Anfang an für andere?
+- Sollen Umstände auf der Karte erscheinen, und wenn ja, wie?
+- Nur Problem → Gründe → Bedürfnisse, oder auch Verbindungen untereinander (wie bei Perceived Causal Networks)?
+- Was bedeutet die Darstellung: Größe, Abstand zur Mitte oder beides = Gewicht?
+- Welcher KI-Anbieter, und wie sieht es mit dem Datentransfer in die USA aus?
