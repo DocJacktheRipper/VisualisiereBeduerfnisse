@@ -39,7 +39,11 @@ Die App ist dieselbe Web-App, verpackt mit [Capacitor](https://capacitorjs.com) 
 
 **Aufs Handy:** Die APK per Kabel oder Datei aufs Handy kopieren, in der Dateien-App antippen und die Installation aus dieser Quelle erlauben. Mit USB-Debugging geht auch `~/Android/Sdk/platform-tools/adb install -r release/VisBed.apk`.
 
-**Updates** einfach darüber installieren, dann bleiben die Daten erhalten. Das klappt, solange vom selben Rechner gebaut wird (gleicher Debug-Schlüssel unter `~/.android/debug.keystore`). Deinstallieren löscht alle gespeicherten Daten.
+**Updates** einfach darüber installieren, dann bleiben die Daten erhalten. Das klappt, solange mit demselben Schlüssel signiert wird (siehe unten). Deinstallieren löscht alle gespeicherten Daten.
+
+**Bauen ohne eigene Einrichtung (GitHub Actions):** Auf GitHub unter *Actions* → „Android-APK bauen“ → *Run workflow*. Nach etwa 5 Minuten liegt die APK unten auf der Seite des Laufs unter *Artifacts* (als ZIP, 30 Tage). Der Workflow läuft nur von Hand, nicht bei jedem Push.
+
+**Signatur:** Alle Builds (GitHub und lokal) sollen mit demselben Schlüssel signiert sein, sonst lässt sich eine neue APK nicht über die installierte App installieren. Gradle nimmt ihn aus den Umgebungsvariablen `ANDROID_KEYSTORE_FILE` und `ANDROID_KEYSTORE_PASSWORD` (Alias `androiddebugkey`), ohne sie den Debug-Schlüssel des Rechners. Auf GitHub stehen dafür zwei Secrets im Repository (*Settings* → *Secrets and variables* → *Actions*): `ANDROID_KEYSTORE_BASE64` (`base64 -w0 app-signing.jks`) und `ANDROID_KEYSTORE_PASSWORD`. Der Schlüssel gehört nie ins Repository.
 
 In der App gibt es keinen Entwicklungsserver: den Mistral-Schlüssel unter „Einstellungen“ eintragen und „merken“ ankreuzen, dann liegt er verschlüsselt mit deinem Passwort auf dem Handy.
 
