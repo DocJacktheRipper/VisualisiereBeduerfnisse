@@ -1,8 +1,14 @@
 # VisBed
 
+> **Mit KI erstellt:** Code, Tests und Dokumentation dieses Repositorys sind mit Hilfe von KI entstanden, mit [Claude Code](https://claude.com/claude-code) (Anthropic). Idee, Konzept und Anforderungen stammen vom Projektautor, der die Ergebnisse geprüft und getestet hat. Commits mit KI-Beteiligung tragen die Zeile `Co-Authored-By: Claude`. Mehr dazu unter [Entstehung](#entstehung).
+
 Werkzeug zur Selbstreflexion: Zu einem Problem erscheinen mögliche Gründe und Bedürfnisse als Bubbles. Man bestätigt, verwirft und gewichtet sie selbst. Keine Diagnose, kein Ersatz für Beratung oder Therapie.
 
 Stand: Demo mit vorbereiteten Beispielen oder mit Mistral AI (eigener API-Schlüssel). Gespeichert wird nur auf Wunsch in der Auswertung, im Browser (localStorage). Ideen und Quellen: [IDEEN.md](IDEEN.md), [QUELLEN.md](QUELLEN.md).
+
+![Demo: Problem wählen, Bubbles gewichten, Auswertung ansehen](docs/demo.gif)
+
+*Demo-Modus: Ein Beispielproblem wählen, Vermutungen antippen, gewichten und bestätigen oder verwerfen, dann auswerten.*
 
 ## Starten
 
@@ -67,3 +73,7 @@ Eine Sitzung ist reines JSON und lässt sich später ohne Umbau speichern oder e
 ## Technik
 
 Svelte 5 und TypeScript mit Vite. Svelte übersetzt die Oberfläche beim Bauen in schlankes JavaScript, die ganze App wiegt etwa 31 kB (gzip). Rust/WebAssembly bringt hier keinen Vorteil, weil nur ein Dutzend Bubbles berechnet werden. Rust wäre später eine Option als App-Hülle (Tauri).
+
+## Entstehung
+
+Idee, Konzept und Anforderungen kommen vom Projektautor. Umgesetzt wurde das Projekt im Dialog mit [Claude Code](https://claude.com/claude-code) (Anthropic): Die KI hat Code, Tests und Dokumentation geschrieben, der Autor hat die Richtung vorgegeben, die Ergebnisse geprüft und die App selbst getestet. Welche Commits mit KI-Beteiligung entstanden sind, zeigt die Zeile `Co-Authored-By: Claude` in der Commit-Nachricht.
