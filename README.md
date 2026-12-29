@@ -12,7 +12,7 @@ Stand: Demo mit vorbereiteten Beispielen oder mit Mistral AI (eigener API-Schlü
 
 ## Starten
 
-Benötigt Node.js 22.12 oder neuer.
+Benötigt Node.js 22.12 oder neuer, für die Android-App (Capacitor) Node.js 24.
 
 ```sh
 npm install
